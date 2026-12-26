@@ -1,6 +1,6 @@
 # Zugspätze
 
-A static website in German, live at https://vineethmantony.github.io/zugspaetze/. No server code, accounts or tracking. Open `index.html` to use it on your computer.
+A static website in German, English and French, live at https://vineethmantony.github.io/zugspaetze/. No server code, accounts or tracking. Open `index.html` to use it on your computer.
 
 ## Put it online
 
@@ -9,6 +9,7 @@ Upload everything in this folder to any static web host, such as your own web sp
 ## Files
 
 - `index.html`: the page, its styles and its code
+- `lang.js`: all texts in German, English and French; add `?lang=en` or `?lang=fr` to the address to link to a language
 - `data.js`: delay statistics per train, July 2024 to 25 December 2026
 - `days/`: one file per destination with daily average delays of every direct connection
 - `history.js`: yearly punctuality per station since 2015 and for Germany since 2010
@@ -20,7 +21,7 @@ Upload everything in this folder to any static web host, such as your own web sp
 The numbers are a snapshot and do not update by themselves. You need Python and `pip install duckdb`.
 
 1. Download the monthly `data-YYYY-MM.parquet` files from the `monthly_data_releases` folder of https://github.com/Statophobia/deutsche-bahn-data
-2. Run `python tools/build_data.py "path/to/files/*.parquet" data.js 2027-02-01`. The date is the first day to leave out. This also rebuilds `days/`. Then, in `index.html`, change the `?v=` value after `data.js` and `VER` so browsers load the new files, and set `DAYS` to the number of days from 1 July 2024 up to the date you used.
+2. Run `python tools/build_data.py "path/to/files/*.parquet" data.js 2027-02-01`. The date is the first day to leave out. This also rebuilds `days/`. Then, in `index.html`, change the `?v=` value after `data.js` and `VER` so browsers load the new files (the same goes for `lang.js`), and set `DAYS` to the number of days from 1 July 2024 up to the date you used.
 
 March 2025 is nearly empty in that source. The included `data.js` has it rebuilt from raw files, but a fresh build will not.
 After a timetable change, update `NEW` in the script, `LAST` in `index.html` and the 13 December 2026 texts in `index.html`.

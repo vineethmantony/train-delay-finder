@@ -20,7 +20,10 @@ a{color:inherit}h1,h2,p{margin:0}h1,h2,#v{hyphens:auto}
 </style></head><body>
 <style>
 header{background:var(--sign);color:#fff;padding:22px 0 26px}
-.brand{display:flex;align-items:center;gap:14px;margin-bottom:20px}.brand svg{flex:none;width:66px;height:42px}.brand p{font-size:17px;line-height:1.3}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:20px}.brand svg{flex:none;width:66px;height:42px}.brand .lang svg{width:27px;height:18px}.brand p{font-size:17px;line-height:1.3}
+.lang{flex:none;position:relative;margin-left:auto;align-self:flex-start}.lang svg{width:27px;height:18px;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgb(0 0 0/.15)}.lang button{display:flex;align-items:center;gap:9px}
+#lb{background:none;color:#fff;border:1px solid rgb(255 255 255/.7);padding:0 12px}#lb::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-top:5px}
+#lm{position:absolute;right:0;top:calc(100% + 6px);z-index:5;margin:0;padding:6px;list-style:none;background:#fff;border-radius:6px;box-shadow:0 6px 24px rgb(0 0 0/.3)}#lm button{width:100%;min-width:150px;border:0;background:none;color:#282d37;padding:0 12px;white-space:nowrap}#lm button:hover,#lm [aria-current]{background:#f0f3f5}#lm :focus-visible{outline-color:#282d37}
 h1{font-size:34px;line-height:1.05;font-weight:700}
 form{display:grid;grid-template-columns:1fr 48px 1fr 190px 150px;gap:12px;align-items:end}
 label{display:block;font-weight:600;font-size:15px}
@@ -28,11 +31,11 @@ input,select{color-scheme:light;-webkit-appearance:auto;display:block;width:100%
 button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:4px;cursor:pointer}
 #swap{height:50px;background:none;color:#fff;border:2px solid #fff;font-size:22px;padding:0}
 .opt{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.opt[hidden]{display:none}#flt{padding:10px 0 14px;max-width:640px}#flt select{border:1px solid var(--line)}#go{height:50px;border:0;background:#282d37;color:#fff;font-size:18px}#go:hover{background:#3c414b}.ck{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}.ck input{flex:none;width:22px;height:22px;margin:0;accent-color:#282d37}
-@media(max-width:940px){form{grid-template-columns:1fr 48px 1fr}#da{grid-column:1/3}}@media(max-width:600px){form{grid-template-columns:1fr 48px}#fl{grid-area:1/1}#tl{grid-area:2/1/3/3}#swap{grid-area:1/2}#da,#go{grid-column:1/-1}#flt{grid-template-columns:1fr 1fr}}
+@media(max-width:940px){form{grid-template-columns:1fr 48px 1fr}#da{grid-column:1/3}}@media(max-width:600px){.brand{gap:10px}.brand svg{width:52px;height:33px}.brand .lang svg{width:27px;height:18px}#lb i{display:none}.brand p{font-size:15px;line-height:1.2}h1{font-size:28px}form{grid-template-columns:1fr 48px}#fl{grid-area:1/1}#tl{grid-area:2/1/3/3}#swap{grid-area:1/2}#da,#go{grid-column:1/-1}#flt{grid-template-columns:1fr 1fr}}
 </style>
-<header><div class="w"><div class="brand"><svg viewBox="0 0 44 28" aria-hidden="true"><path d="M1 27 16 5l7 10 5-7 15 19z" fill="#fff"/><path d="m16 5-5.5 8 3.5 2 2.500-2 3 2 1.500-3.500z" fill="#282d37"/></svg><div><h1>Zugspätze</h1><p>Dein ehrlicher Bahn-Navigator</p></div></div>
-<form id="f" autocomplete="off"><label id="fl">Von<input id="from" list="st"></label><button id="swap" type="button" aria-label="Start und Ziel tauschen">⇄</button><label id="tl">Nach<input id="to" list="st"></label>
-<label id="da"><span id="dl">Reisetag</span><input id="date" type="date"></label><button id="go" type="submit">Zug finden</button></form><datalist id="st"></datalist></div></header>
+<header><div class="w"><div class="brand"><svg viewBox="0 0 44 28" aria-hidden="true"><path d="M1 27 16 5l7 10 5-7 15 19z" fill="#fff"/><path d="m16 5-5.5 8 3.5 2 2.500-2 3 2 1.500-3.500z" fill="#282d37"/></svg><div><h1>Zugspätze</h1><p data-t="tag">Dein ehrlicher Bahn-Navigator</p></div><div class="lang" id="lang"><button type="button" id="lb" aria-expanded="false" aria-controls="lm"></button><ul id="lm" hidden><li><button type="button" data-l="de" lang="de"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#000"/><path d="M0 6.670h30v13.330H0z" fill="#d00"/><path d="M0 13.330h30V20H0z" fill="#ffce00"/></svg>Deutsch</button></li><li><button type="button" data-l="en" lang="en"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0 0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0 0 20" stroke="#c8102e" stroke-width="1.600"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6.600"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="4"/></svg>English</button></li><li><button type="button" data-l="fr" lang="fr"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><path d="M0 0h10v20H0z" fill="#002654"/><path d="M20 0h10v20H20z" fill="#ce1126"/></svg>Français</button></li></ul></div></div>
+<form id="f" autocomplete="off"><label id="fl"><span data-t="from">Von</span><input id="from" list="st"></label><button id="swap" type="button" data-a="swap" aria-label="Start und Ziel tauschen">⇄</button><label id="tl"><span data-t="to">Nach</span><input id="to" list="st"></label>
+<label id="da"><span id="dl">Reisetag</span><input id="date" type="date"></label><button id="go" type="submit" data-t="go">Zug finden</button></form><datalist id="st"></datalist></div></header>
 <style>
 #sum{padding:26px 0 8px;font-size:21px;line-height:1.4;max-width:62ch}#sum b{font-weight:700}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--dim);padding-bottom:12px}
@@ -54,8 +57,8 @@ details{grid-column:1/-1}summary{cursor:pointer;font-size:16px;font-weight:600;m
 .nt{font-size:15px;color:var(--dim)}
 @media(max-width:820px){#ans{grid-template-columns:1fr}}@media(max-width:400px){.ask{grid-template-columns:1fr}.lad div{grid-template-columns:118px 1fr 56px}}
 </style>
-<section id="must" hidden><div class="w"><h2>Wann musst du losfahren?</h2><p class="in">Der späteste Zug, mit dem du rechtzeitig ankommst. Ausfälle sind eingerechnet.</p>
-<div class="ask" id="g"><label>Am Bahnhof sein um<input id="by" type="time" value="14:00"></label><label>Wie sicher soll es sein?<select id="sure"><option value="80">Ziemlich sicher (80 %)</option><option value="90" selected>Sicher (90 %)</option><option value="95">Sehr sicher (95 %)</option></select></label></div><div id="ans" aria-live="polite"></div></div></section>
+<section id="must" hidden><div class="w"><h2 data-t="mustH">Wann musst du losfahren?</h2><p class="in" data-t="mustP">Der späteste Zug, mit dem du rechtzeitig ankommst. Ausfälle sind eingerechnet.</p>
+<div class="ask" id="g"><label><span data-t="by">Am Bahnhof sein um</span><input id="by" type="time" value="14:00"></label><label><span data-t="sure">Wie sicher soll es sein?</span><select id="sure"><option value="80" data-t="s80">Ziemlich sicher (80 %)</option><option value="90" selected data-t="s90">Sicher (90 %)</option><option value="95" data-t="s95">Sehr sicher (95 %)</option></select></label></div><div id="ans" aria-live="polite"></div></div></section>
 <style>
 #cal{padding-top:34px;padding-bottom:36px}#cal h2{font-size:30px;line-height:1.15}#cal .in{margin:4px 0 20px;max-width:66ch}
 .two{display:grid;grid-template-columns:1.15fr 1fr;gap:32px 48px;align-items:start}.two h3{margin:0;font-size:18px}
@@ -69,13 +72,13 @@ details{grid-column:1/-1}summary{cursor:pointer;font-size:16px;font-weight:600;m
 .hb div::before{content:attr(data-v);position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:14px;font-weight:600}.hl{display:flex;gap:4px;font-size:13px;color:var(--dim)}.hl span{flex:1;text-align:center}
 @media(max-width:820px){.two{grid-template-columns:1fr}}
 </style>
-<section class="w" id="cal" hidden><h2>Wann ist deine Strecke pünktlicher?</h2><p class="in">Verspätung im Schnitt, in Minuten. Tippe auf einen Tag.</p>
-<div class="two"><div><h3 id="ch"></h3><div class="nav"><button type="button" id="mp" aria-label="Voriger Monat">‹</button><b id="mt" aria-live="polite"></b><button type="button" id="mn" aria-label="Nächster Monat">›</button></div><div class="g7" id="gr"></div>
-<div class="lk"><span><i style="background:#fbe3e4"></i>unter 8</span><span><i style="background:#f6b6ba"></i>8–11</span><span><i style="background:#ee7d84"></i>12–15</span><span><i style="background:#c8101f"></i>16–24</span><span><i style="background:#7d0010"></i>ab 25</span><span>gestrichelt: Schätzung</span></div><p id="cd" class="nt" aria-live="polite"></p></div>
+<section class="w" id="cal" hidden><h2 data-t="calH">Wann ist deine Strecke pünktlicher?</h2><p class="in" data-t="calP">Verspätung im Schnitt, in Minuten. Tippe auf einen Tag.</p>
+<div class="two"><div><h3 id="ch"></h3><div class="nav"><button type="button" id="mp" data-a="prev" aria-label="Voriger Monat">‹</button><b id="mt" aria-live="polite"></b><button type="button" id="mn" data-a="next" aria-label="Nächster Monat">›</button></div><div class="g7" id="gr"></div>
+<div class="lk"><span><i style="background:#fbe3e4"></i><span data-t="u8">unter 8</span></span><span><i style="background:#f6b6ba"></i>8–11</span><span><i style="background:#ee7d84"></i>12–15</span><span><i style="background:#c8101f"></i>16–24</span><span><i style="background:#7d0010"></i><span data-t="o25">ab 25</span></span><span data-t="est">gestrichelt: Schätzung</span></div><p id="cd" class="nt" aria-live="polite"></p></div>
 <div id="wh"></div></div></section>
-<main class="w"><p id="sum" aria-live="polite">Verspätungsdaten werden geladen …</p><div id="hubs"></div>
-<div class="opt" id="flt" hidden><label>Zeitraum der Daten<select id="per"><option value="0">Alle Daten seit Juli 2024</option><option value="1">Letzte 12 Monate</option><option value="2">Letzte 90 Tage</option></select></label><label>Sortieren nach<select id="sort"><option value="dep">Abfahrtszeit</option><option value="low">Geringste Verspätung zuerst</option><option value="refund">Höchste Entschädigung zuerst</option><option value="flex">Am häufigsten 20+ Min. zu spät zuerst</option></select></label><label class="ck"><input id="old" type="checkbox">Auch Züge zeigen, die seit dem Fahrplanwechsel am 13. Dezember 2026 nicht mehr erfasst wurden</label></div>
-<div class="key" id="key" hidden><span><i style="background:var(--a)"></i>unter 6 Min.</span><span><i style="background:var(--b)"></i>6–19</span><span><i style="background:var(--c)"></i>20–59</span><span><i style="background:var(--d)"></i>60 oder mehr</span></div><div id="list"></div></main>
+<main class="w"><p id="sum" aria-live="polite" data-t="loading">Verspätungsdaten werden geladen …</p><div id="hubs"></div>
+<div class="opt" id="flt" hidden><label><span data-t="per">Zeitraum der Daten</span><select id="per"><option value="0" data-t="per0">Alle Daten seit Juli 2024</option><option value="1" data-t="per1">Letzte 12 Monate</option><option value="2" data-t="per2">Letzte 90 Tage</option></select></label><label><span data-t="sort">Sortieren nach</span><select id="sort"><option value="dep" data-t="dep">Abfahrtszeit</option><option value="low" data-t="low">Geringste Verspätung zuerst</option><option value="refund" data-t="refund">Höchste Entschädigung zuerst</option><option value="flex" data-t="flex">Am häufigsten 20+ Min. zu spät zuerst</option></select></label><label class="ck"><input id="old" type="checkbox"><span data-t="old">Auch Züge zeigen, die seit dem Fahrplanwechsel am 13. Dezember 2026 nicht mehr erfasst wurden</span></label></div>
+<div class="key" id="key" hidden><span><i style="background:var(--a)"></i><span data-t="k1">unter 6 Min.</span></span><span><i style="background:var(--b)"></i>6–19</span><span><i style="background:var(--c)"></i>20–59</span><span><i style="background:var(--d)"></i><span data-t="k4">60 oder mehr</span></span></div><div id="list"></div></main>
 <style>
 #long{padding-top:44px}#long h2{font-size:30px;line-height:1.15;max-width:26ch}#long>p{margin:8px 0 26px;max-width:66ch}
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:34px 48px}.lg h3{margin:0 0 10px;font-size:18px}
@@ -84,39 +87,49 @@ details{grid-column:1/-1}summary{cursor:pointer;font-size:16px;font-weight:600;m
 .yl{display:flex;gap:3px;font-size:13px;color:var(--dim)}.yl span{flex:1;text-align:center}.lg small{display:block;margin-top:8px;font-size:15px;color:var(--dim)}
 @media(max-width:820px){.lg{grid-template-columns:1fr}}
 </style>
-<section class="w" id="long" hidden><h2 id="lh"></h2><p>Pünktliche Fernzüge in Prozent (weniger als 6 Minuten Verspätung).</p><div class="lg"><div id="ls"></div><div id="ln"></div></div></section>
+<section class="w" id="long" hidden><h2 id="lh"></h2><p data-t="longP">Pünktliche Fernzüge in Prozent (weniger als 6 Minuten Verspätung).</p><div class="lg"><div id="ls"></div><div id="ln"></div></div></section>
 <style>
 footer{background:var(--foot);color:#fff;margin-top:36px;padding:32px 0 40px}
 footer .w{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px}footer h2{font-size:22px;line-height:1.2;margin-bottom:8px}footer p{font-size:15px}footer .by small{font-size:15px;font-weight:400}footer .by{grid-column:1/-1;border-top:1px solid #5a6270;padding-top:20px;font-weight:600}
 @media(max-width:700px){footer .w{grid-template-columns:1fr}}
 </style>
-<footer><div class="w"><p><b>Entschädigung:</b> Ab 60 Minuten Verspätung am Ziel gibt es 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Angezeigt ist der Schnitt über alle Fahrten.</p><p><b>Daten:</b> Deutsche Bahn (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, aufbereitet) über <a href="https://github.com/piebro/deutsche-bahn-data">deutsche-bahn-data</a>, <span id="span"></span>. Keine Live-Auskunft, Angaben ohne Gewähr. <a href="https://github.com/vineethmantony/zugspaetze#how-the-numbers-are-made">Quellen und Methode</a></p><p class="by">© 2026 Vineeth Antony<br><small>Unabhängiges Projekt, kein Angebot der Deutschen Bahn.</small></p></div></footer>
-<script src="data.js?v=61f83d42"></script><script src="history.js?v=b91213c9"></script>
+<footer><div class="w"><p data-h="f1"><b>Entschädigung:</b> Ab 60 Minuten Verspätung am Ziel gibt es 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Angezeigt ist der Schnitt über alle Fahrten.</p><p><b data-t="fd">Daten:</b> Deutsche Bahn (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, <span data-t="fa">aufbereitet</span>) <span data-t="fv">über</span> <a href="https://github.com/piebro/deutsche-bahn-data">deutsche-bahn-data</a>, <span id="span"></span>. <span data-t="fn">Keine Live-Auskunft, Angaben ohne Gewähr.</span> <a href="https://github.com/vineethmantony/zugspaetze#how-the-numbers-are-made" data-t="fm">Quellen und Methode</a></p><p class="by">© 2026 Vineeth Antony<br><small data-t="indep">Unabhängiges Projekt, kein Angebot der Deutschen Bahn.</small></p></div></footer>
+<script src="lang.js?v=c079f94c"></script><script src="data.js?v=61f83d42"></script><script src="history.js?v=b91213c9"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nice=s=>s.replace(/\s*(\([^)]*\))\s*/g,' $1 ').trim(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z]/g,'');
-const alias={munich:'München Hbf',cologne:'Köln Hbf',nuremberg:'Nürnberg Hbf',hanover:'Hannover Hbf',frankfurt:'Frankfurt(Main)Hbf',berlin:'Berlin Hbf',hamburg:'Hamburg Hbf'};
+const alias={munich:'München Hbf',cologne:'Köln Hbf',nuremberg:'Nürnberg Hbf',hanover:'Hannover Hbf',frankfurt:'Frankfurt(Main)Hbf',berlin:'Berlin Hbf',hamburg:'Hamburg Hbf',hambourg:'Hamburg Hbf',francfort:'Frankfurt(Main)Hbf',hanovre:'Hannover Hbf',breme:'Bremen Hbf',mayence:'Mainz Hbf',coblence:'Koblenz Hbf',dresde:'Dresden Hbf',sarrebruck:'Saarbrücken Hbf',fribourg:'Freiburg(Breisgau) Hbf',aixlachapelle:'Aachen Hbf',ratisbonne:'Regensburg Hbf'};
 const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),IDS=['from','to','per','sort','date','by','sure','old'];
 let D;
+// language: ?lang=en in the address, then the last choice, then the browser's language
+const LANGS=['de','en','fr'];let lang,T,WD,WS,MON;
+const pickLang=()=>{let l=new URLSearchParams(location.search).get('lang');if(!LANGS.includes(l))try{l=localStorage.getItem('tdf-lang')}catch{}
+ if(!LANGS.includes(l))l=(navigator.languages||[navigator.language||'']).map(x=>x.slice(0,2)).find(x=>LANGS.includes(x));return l||'en'};
+const fmt=(d,o)=>d.toLocaleDateString(T.loc,o),long1=d=>fmt(d,{day:'numeric',month:'long',year:'numeric'});
+function setLang(l){lang=l;T=window.TEXT[l];document.documentElement.lang=l;document.title=T.title;
+ WD=[...Array(7)].map((_,i)=>fmt(new Date(2024,0,1+i),{weekday:'long'}));WS=WD.map(x=>x[0].toUpperCase()+x.slice(1,2));MON=[...Array(12)].map((_,i)=>fmt(new Date(2024,i,1),{month:'long'}));
+ for(const e of document.querySelectorAll('[data-t]'))e.textContent=T[e.dataset.t];for(const e of document.querySelectorAll('[data-a]'))e.setAttribute('aria-label',T[e.dataset.a]);for(const e of document.querySelectorAll('[data-h]'))e.innerHTML=T[e.dataset.h];
+ for(const b of $('lm').querySelectorAll('button'))b.dataset.l===l?(b.setAttribute('aria-current','true'),$('lb').innerHTML=b.querySelector('svg').outerHTML+`<i style="font-style:normal">${b.textContent}</i>`,$('lb').setAttribute('aria-label',T.lang+': '+b.textContent)):b.removeAttribute('aria-current');
+ $('dl').textContent=T.date;if(D){$('span').textContent=T.span(...[D.from,D.to].map(s=>{const[y,m,q]=s.split('-');return long1(new Date(y,m-1,q))}));draw()}}
 const find=v=>{const n=norm(v);if(!n)return -1;const S=D.stations,N=D.norm;let i=N.indexOf(n);if(i<0&&alias[n])i=S.indexOf(alias[n]);if(i<0)i=N.indexOf(n+'hbf');if(i<0&&n.length>2){const c=N.map((x,k)=>x.startsWith(n)?k:-1).filter(k=>k>=0);i=c.find(k=>N[k].endsWith('hbf'))??c[0]??-1}return i};
 const pairs=(a,b,P=+$('per').value)=>{const out=[],seen=new Set;for(const t of D.trains){const i=t.s.findIndex(s=>s[0]===a),j=t.s.findIndex(s=>s[0]===b);if(i<0||j<=i||t.x?.some(x=>x[0]===i&&x[1]===j))continue;const p=t.s[i],q=t.s[j];if(p[2]==null||q[1]==null||q[1]<=p[2])continue;
  const z=q[3+P],h=z.slice(1,6),n=h.reduce((x,y)=>x+y,0);if(!n)continue;
  out.push({n:t.n,old:t.l,days:t.d??127,off:Math.floor(p[2]/1440),wk:q[7],rc:q[8],mon:q[6],dep:p[2]%1440,arr:q[1],dur:q[1]-p[2],avg:z[0],h,c:n,x:z[6],late:(h[2]+h[3]+h[4])/n,h1:h[3]/n,h2:h[4]/n})}
  // one row per departure and arrival time; drop trains with under 5 trips unless nothing else is left
  const u=out.sort((x,y)=>!!x.old-!!y.old||y.c-x.c).filter(t=>{const k=t.dep+'-'+t.arr;return!seen.has(k)&&seen.add(k)}),m=u.filter(t=>t.c>=5);return m.length?m:u};
-const back=t=>.25*t.h1+.5*t.h2,p1=x=>(x*100).toFixed(1).replace('.',',')+' %',pc=x=>Math.round(x*100)+' %';
-const month=s=>{const[y,m]=s.split('-');return new Date(y,m-1,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'})};
+const back=t=>.25*t.h1+.5*t.h2,p1=x=>(x*100).toFixed(1).replace('.',T.comma)+T.pct,pc=x=>Math.round(x*100)+T.pct,pn=x=>Math.round(x)+T.pct;
+const month=s=>{const[y,m]=s.split('-');return fmt(new Date(y,m-1,1),{month:'long',year:'numeric'})};
 // month-by-month averages, index 0 = July 2024
 const hist=t=>{const v=t.mon||[],mx=Math.max(...v);if(v.filter(x=>x>=0).length<2)return'';const nm=i=>month((2024+Math.floor((i+6)/12))+'-'+((i+6)%12+1)),y=[['2024',6],['2025',12],['2026',v.length-18]],w=v.indexOf(mx);
- return`<details><summary>Monat für Monat</summary><div class="hd"><div class="m" role="img" aria-label="Durchschnittliche Verspätung pro Monat. Schlechtester Monat: ${nm(w)}, ${mx} Minuten">${v.map((x,i)=>x<0?`<div class="no" title="${nm(i)}: zu wenige Daten"></div>`:`<div${i===w?` class="top" data-v="${mx} Min."`:''} style="height:${Math.max(2,x/Math.max(mx,1)*100)}%" title="${nm(i)}: ${x} Min."></div>`).join('')}</div><div class="yr">${y.map(([l,n])=>`<span style="flex:${n}">${l}</span>`).join('')}</div><small>Durchschnittliche Verspätung pro Monat. Schlechtester Monat: ${nm(w)}.</small></div></details>`};
+ return`<details><summary>${T.mbm}</summary><div class="hd"><div class="m" role="img" aria-label="${T.worst(nm(w)+", "+T.mins(mx))}">${v.map((x,i)=>x<0?`<div class="no" title="${nm(i)}: ${T.few}"></div>`:`<div${i===w?` class="top" data-v="${T.min(mx)}"`:''} style="height:${Math.max(2,x/Math.max(mx,1)*100)}%" title="${nm(i)}: ${T.min(x)}"></div>`).join('')}</div><div class="yr">${y.map(([l,n])=>`<span style="flex:${n}">${l}</span>`).join('')}</div><small>${T.worst(nm(w))}</small></div></details>`};
 // yearly on-time charts: destination since 2015, Germany since 2010
-let H;const bars=(v,from,own)=>`<div class="y" role="img" aria-label="${v.map((x,i)=>x==null?'':(from+i)+': '+Math.round(x)+' %').filter(Boolean).join(', ')}">${v.map((x,i)=>x==null?'<div style="height:0"></div>':`<div class="${from+i>=own?'own':''}" data-v="${Math.round(x)}" style="height:${x*.9}%"></div>`).join('')}</div><div class="yl" aria-hidden="true">${v.map((_,i)=>`<span>’${String(from+i).slice(2)}</span>`).join('')}</div>`;
+let H;const bars=(v,from,own)=>`<div class="y" role="img" aria-label="${v.map((x,i)=>x==null?'':(from+i)+': '+pn(x)).filter(Boolean).join(', ')}">${v.map((x,i)=>x==null?'<div style="height:0"></div>':`<div class="${from+i>=own?'own':''}" data-v="${Math.round(x)}" style="height:${x*.9}%"></div>`).join('')}</div><div class="yl" aria-hidden="true">${v.map((_,i)=>`<span>’${String(from+i).slice(2)}</span>`).join('')}</div>`;
 function long(b){if(!H)return;const n=D.stations[b],v=H.st[n],N=H.nat.map(x=>x[1]);$('long').hidden=false;
- $('lh').textContent=v?`${nice(n)}: 2015 waren ${v[0]} % pünktlich, 2024 ${v[9]<v[0]?'nur noch ':''}${v[9]} %`:`Deutschland: 2010 waren ${Math.round(N[0])} % pünktlich, 2026 nur noch ${Math.round(N.at(-1))} %`;
- $('ls').innerHTML=v?`<h3>Ankünfte in ${esc(nice(n))}</h3>${bars(v,2015,2025)}<small>Helle Balken: eigene Berechnung, etwa 3 Punkte unter den offiziellen Werten.</small>`:`<h3>${b<0?'Kein Ziel gewählt':'Ankünfte in '+esc(nice(n))}</h3><p>Für diesen Bahnhof gibt es keine offiziellen Jahreswerte.</p>`;
- $('ln').innerHTML=`<h3>Ganz Deutschland</h3>${bars(N,2010,2100)}<small>Offizielle Werte. 2026: Januar bis November.</small>`}
+ $('lh').textContent=v?T.st(nice(n),pn(v[0]),pn(v[9]),v[9]<v[0]):T.ger(pn(N[0]),pn(N.at(-1)));
+ $('ls').innerHTML=v?`<h3>${T.arr(esc(nice(n)))}</h3>${bars(v,2015,2025)}<small>${T.pale}</small>`:`<h3>${b<0?T.noDest:T.arr(esc(nice(n)))}</h3><p>${T.noYear}</p>`;
+ $('ln').innerHTML=`<h3>${T.all}</h3>${bars(N,2010,2100)}<small>${T.offi}</small>`}
 // calendar: local dates only, weekday 0 = Monday
-const WD=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'],iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const plus=n=>{const d=new Date;return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)},LAST='2027-12-11'; // last day of this timetable
 const day=()=>{const v=$('date').value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v<iso(plus(0)))return null;const[y,m,q]=v.split('-');return new Date(y,m-1,q)};
 const ahead=d=>Math.round((d-plus(0))/864e5);
@@ -127,59 +140,64 @@ const mf=m=>1+.5*(D.month[m]-1),mean=l=>{let n=0,x=0;for(const[k,a]of l||[]){n+=
 function estimate(R,d){for(const t of R){t.exp=t.avg;if(!d)continue;const same=R.filter(x=>x.wk),w=startDay(t,d),all=mean(same.flatMap(x=>x.wk)),day1=mean(same.map(x=>x.wk[w])),f=all[1]>=1&&day1[0]>=15?day1[1]/all[1]:1;
  const[n,a]=mean(t.wk);let g=f;if(a>=1&&t.wk[w])g=(t.wk[w][0]*t.wk[w][1]/a+30*f)/(t.wk[w][0]+30);t.exp=t.avg*g*mf(d.getMonth())}}
 // calendar of the chosen connection; day 0 = 1 July 2024. Daily values are loaded per destination.
-let view=null,trip=null;const D0=Date.UTC(2024,6,1),DAYS=908,VER='58df3fed',asked={},MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+let view=null,trip=null;const D0=Date.UTC(2024,6,1),DAYS=908,VER='58df3fed',asked={};
 const load=b=>{if(window.CAL?.[b]||asked[b])return;asked[b]=1;const e=document.createElement('script');e.src=`days/${b}.js?v=${VER}`;e.onload=()=>{if(trip?.b===b)calendar()};e.onerror=()=>delete asked[b];document.head.append(e)};
 const value=(y,m,q)=>{const k=Math.round((Date.UTC(y,m,q)-D0)/864e5);if(k<0)return null;if(k<DAYS){const c=window.CAL?.[trip.b]?.[trip.a]?.charCodeAt(k);return c>32?[c-35,0]:null}
  const w=(new Date(y,m,q).getDay()+6)%7,all=mean(trip.wk.flat()),d=mean(trip.wk.map(x=>x[w]));return all[0]>=30?[Math.round((d[0]*d[1]+30*all[1])/(d[0]+30)*mf(m)),1]:null};
 function calendar(){load(trip.b);const sel=day(),t0=sel||plus(0);view??=[t0.getFullYear(),t0.getMonth()];const[y,m]=view,n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7,now=iso(plus(0));
  $('ch').textContent=nice(D.stations[trip.a])+' → '+nice(D.stations[trip.b]);$('mt').textContent=MON[m]+' '+y;$('mp').disabled=y===2024&&m===6;$('mn').disabled=y===2027&&m===11;
- let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(lead);
+ let h=WS.map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(lead);
  for(let q=1;q<=n;q++){const v=value(y,m,q),k=iso(new Date(y,m,q)),c=v?'h'+(v[0]<8?1:v[0]<12?2:v[0]<16?3:v[0]<25?4:5)+(v[1]?' est':''):'';
-  h+=`<button type="button" data-q="${k}" class="${c}${sel&&iso(sel)===k?' on':''}" aria-label="${q}. ${MON[m]}: ${v?(v[1]?'geschätzt ':'')+v[0]+' Minuten':'keine Daten'}"${sel&&iso(sel)===k?' aria-pressed="true"':''}>${q}<small>${v?v[0]:'–'}</small></button>`}
+  h+=`<button type="button" data-q="${k}" class="${c}${sel&&iso(sel)===k?' on':''}" aria-label="${fmt(new Date(y,m,q),{day:'numeric',month:'long'})}: ${v?(v[1]?T.cellEst(v[0]):T.mins(v[0])):T.noData}"${sel&&iso(sel)===k?' aria-pressed="true"':''}>${q}<small>${v?v[0]:'–'}</small></button>`}
  $('gr').innerHTML=h;if(sel&&!$('cd').dataset.k)tell(iso(sel));else if($('cd').dataset.k)tell($('cd').dataset.k)}
-function tell(k){const[y,m,q]=k.split('-').map(Number),v=value(y,m-1,q),d=new Date(y,m-1,q);$('cd').textContent=`${WD[(d.getDay()+6)%7]}, ${q}. ${MON[m-1]} ${y}: `+(!v?'keine Daten.':v[1]?`voraussichtlich etwa ${v[0]} Minuten Verspätung im Schnitt. Einzelne Tage können stark abweichen.`:v[0]>=56?'im Schnitt mindestens 56 Minuten Verspätung.':`Züge auf dieser Strecke hatten im Schnitt ${v[0]} Minuten Verspätung.`)}
+function tell(k){const[y,m,q]=k.split('-').map(Number),v=value(y,m-1,q),d=new Date(y,m-1,q);const f=fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('cd').textContent=f[0].toUpperCase()+f.slice(1)+': '+(!v?T.tellNo:v[1]?T.tellEst(v[0]):v[0]>=56?T.tellMax:T.tell(v[0]))}
 // time of day, weekday and month for the direct trains of this connection
-function when(R,d){const T=R.filter(t=>t.wk),avg=l=>{const n=l.reduce((x,t)=>x+t.c,0);return n>=30?l.reduce((x,t)=>x+t.c*t.avg,0)/n:null};
+function when(R,d){const W=R.filter(t=>t.wk),avg=l=>{const n=l.reduce((x,t)=>x+t.c,0);return n>=30?l.reduce((x,t)=>x+t.c*t.avg,0)/n:null};
  const hrs=[[0,6],[6,9],[9,12],[12,15],[15,18],[18,21],[21,24]].map(([x,y])=>[x+'–'+y,avg(R.filter(t=>t.dep>=x*60&&t.dep<y*60)),0]).filter(x=>x[1]!=null);
- const wk=WD.map((x,i)=>{const[n,a]=mean(T.map(t=>t.wk[i]));return[x.slice(0,2),n>=30?a:null,d&&(d.getDay()+6)%7===i]});
- const mo=MON.map((x,i)=>{const l=T.flatMap(t=>(t.mon||[]).filter((v,k)=>v>=0&&(k+6)%12===i));return[x[0],l.length>=3?l.reduce((p,q)=>p+q,0)/l.length:null,d&&d.getMonth()===i]});
- const chart=(h,l)=>{const v=l.filter(x=>x[1]!=null);if(v.length<2)return'';const mx=Math.max(...v.map(x=>x[1]),1);return`<div class="h"><h3>${h}</h3><div class="hb" role="img" aria-label="${v.map(x=>x[0]+': '+Math.round(x[1])+' Minuten').join(', ')}">${l.map(x=>`<div${x[2]?' class="on"':''}${x[1]==null?' style="height:0"':` data-v="${Math.round(x[1])}" style="height:${Math.max(2,x[1]/mx*100)}%"`}></div>`).join('')}</div><div class="hl" aria-hidden="true">${l.map(x=>`<span>${x[0]}</span>`).join('')}</div></div>`};
- $('wh').innerHTML=R.length?chart('Deine Verbindung nach Abfahrtszeit (Uhr)',hrs)+chart('Nach Wochentag',wk)+chart('Nach Monat',mo)+(d?'<p class="nt">Rot markiert: dein Reisetag.</p>':''):'<p>Für diese Strecke gibt es keine direkten Züge zum Vergleichen.</p>'}
+ const wk=WD.map((x,i)=>{const[n,a]=mean(W.map(t=>t.wk[i]));return[WS[i],n>=30?a:null,d&&(d.getDay()+6)%7===i]});
+ const mo=MON.map((x,i)=>{const l=W.flatMap(t=>(t.mon||[]).filter((v,k)=>v>=0&&(k+6)%12===i));return[x[0].toUpperCase(),l.length>=3?l.reduce((p,q)=>p+q,0)/l.length:null,d&&d.getMonth()===i]});
+ const chart=(h,l)=>{const v=l.filter(x=>x[1]!=null);if(v.length<2)return'';const mx=Math.max(...v.map(x=>x[1]),1);return`<div class="h"><h3>${h}</h3><div class="hb" role="img" aria-label="${v.map(x=>x[0]+': '+T.mins(Math.round(x[1]))).join(', ')}">${l.map(x=>`<div${x[2]?' class="on"':''}${x[1]==null?' style="height:0"':` data-v="${Math.round(x[1])}" style="height:${Math.max(2,x[1]/mx*100)}%"`}></div>`).join('')}</div><div class="hl" aria-hidden="true">${l.map(x=>`<span>${x[0]}</span>`).join('')}</div></div>`};
+ $('wh').innerHTML=R.length?chart(T.byHour,hrs)+chart(T.byDay,wk)+chart(T.byMonth,mo)+(d?`<p class="nt">${T.red}</p>`:''):''}
 // share of past trips that arrived at most m minutes after the planned time, straight line between the stored steps
 const STEPS=[0,5,10,15,20,30,45,60,90,120];
 const chance=(t,m)=>{const[n,...c]=t.rc;let i=STEPS.findIndex(x=>x>=m);if(i<0)i=9;if(!i||STEPS[i]<=m)return c[i]/n;return(c[i-1]+(c[i]-c[i-1])*(m-STEPS[i-1])/(STEPS[i]-STEPS[i-1]))/n};
 function must(R){const v=$('by').value;$('must').hidden=!R.some(t=>t.rc);if($('must').hidden)return;
- if(!/^\d\d:\d\d$/.test(v)){$('ans').innerHTML='<p>Gib eine Uhrzeit ein.</p>';return}
- const by=+v.slice(0,2)*60+ +v.slice(3),want=+$('sure').value/100,T=R.filter(t=>t.rc&&t.rc[0]>=20&&t.arr-t.dur===t.dep+t.off*1440&&Math.floor(t.arr/1440)===t.off).map(t=>({...t,gap:by-t.arr%1440})).filter(t=>t.gap>=0).map(t=>({...t,p:chance(t,t.gap)})).sort((x,y)=>y.dep-x.dep);
- if(!T.length){$('ans').innerHTML=`<div><p id="v">Kein Zug schafft das am selben Tag</p><p>Bis ${v} Uhr kommt kein ausreichend erfasster direkter Zug an. Wähle eine spätere Uhrzeit oder fahr am Vortag.</p></div>`;return}
- const ok=T.find(t=>t.p>=want),c=ok||[...T].sort((x,y)=>y.p-x.p)[0],k=T.indexOf(c),show=T.slice(Math.max(0,Math.min(k-3,T.length-5)),Math.max(5,k+2)),n=c.rc[0],hit=Math.round(c.p*n),next=T[k-1];
- const row=t=>`<div class="${t===c?'pick':''}"><b>${hm(t.dep)} – ${hm(t.arr)}</b><u><i style="width:${t.p*100}%"></i></u><strong>${pc(t.p)}</strong><span class="nt">${esc(t.n)}, planmäßig ${t.gap} Min. vor deiner Zeit da</span></div>`;
- $('ans').innerHTML=`<div><p id="v">${ok?`Nimm den ${esc(c.n)} um ${hm(c.dep)} Uhr`:`So sicher ist kein Zug`}</p><p>${ok?'':`Am besten steht der ${esc(c.n)} um ${hm(c.dep)} Uhr da. `}Er war bei etwa <b>${hit} von ${n}</b> Fahrten bis ${v} Uhr da.</p>${ok&&next?`<p>Eine Verbindung später, um ${hm(next.dep)} Uhr, wären es nur noch ${pc(next.p)}.</p>`:ok?'':'<p>Wenn es wirklich wichtig ist, fahr früher oder am Vortag.</p>'}<p class="nt">Gerechnet bis zur Ankunft am Bahnhof. Plane den Weg zum Ziel extra ein.</p></div><div class="lad">${show.map(row).join('')}</div>`}
+ if(!/^\d\d:\d\d$/.test(v)){$('ans').innerHTML=`<p>${T.needTime}</p>`;return}
+ const by=+v.slice(0,2)*60+ +v.slice(3),want=+$('sure').value/100,Q=R.filter(t=>t.rc&&t.rc[0]>=20&&t.arr-t.dur===t.dep+t.off*1440&&Math.floor(t.arr/1440)===t.off).map(t=>({...t,gap:by-t.arr%1440})).filter(t=>t.gap>=0).map(t=>({...t,p:chance(t,t.gap)})).sort((x,y)=>y.dep-x.dep);
+ if(!Q.length){$('ans').innerHTML=`<div><p id="v">${T.none}</p><p>${T.noneP(v)}</p></div>`;return}
+ const ok=Q.find(t=>t.p>=want),c=ok||[...Q].sort((x,y)=>y.p-x.p)[0],k=Q.indexOf(c),show=Q.slice(Math.max(0,Math.min(k-3,Q.length-5)),Math.max(5,k+2)),n=c.rc[0],hit=Math.round(c.p*n),next=Q[k-1];
+ const row=t=>`<div class="${t===c?'pick':''}"><b>${hm(t.dep)} – ${hm(t.arr)}</b><u><i style="width:${t.p*100}%"></i></u><strong>${pc(t.p)}</strong><span class="nt">${esc(t.n)}, ${T.gap(t.gap)}</span></div>`;
+ $('ans').innerHTML=`<div><p id="v">${ok?T.take(esc(c.n),hm(c.dep)):T.unsure}</p><p>${ok?'':T.best(esc(c.n),hm(c.dep))+' '}${T.hit(hit,n,v)}</p>${ok&&next?`<p>${T.later(hm(next.dep),pc(next.p))}</p>`:ok?'':`<p>${T.early}</p>`}<p class="nt">${T.walk}</p></div><div class="lad">${show.map(row).join('')}</div>`}
 function draw(){const a=find($('from').value),b=find($('to').value),S=D.stations;long(b);$('must').hidden=true;$('cal').hidden=$('flt').hidden=a<0||b<0||a===b;$('hubs').innerHTML='';$('list').innerHTML='';$('key').hidden=true;
- if(a<0||b<0||a===b){$('sum').textContent=a===b&&a>=0?'Wähle zwei verschiedene Bahnhöfe.':'Wähle Start und Ziel aus der Liste. Daten gibt es nur für größere Bahnhöfe.';return}
+ if(a<0||b<0||a===b){$('sum').textContent=a===b&&a>=0?T.two:T.pick;return}
  let R=pairs(a,b),cur=R.filter(t=>!t.old),gone=0;if(!$('old').checked&&cur.length){R=cur}else gone=!cur.length&&R.length;
  estimate(R,day());if(R.length){trip={a,b,wk:R.map(t=>t.wk).filter(Boolean)};calendar();when(R,day())}else $('cal').hidden=true;
  if(!R.length){const H=S.map((_,h)=>h===a||h===b?null:{h,n:Math.min(pairs(a,h).length,pairs(h,b).length)}).filter(x=>x&&x.n).sort((x,y)=>y.n-x.n).slice(0,6);
-  $('sum').textContent=`Von ${nice(S[a])} nach ${nice(S[b])} ist kein direkter Zug erfasst.`+(H.length?' Du könntest hier umsteigen. Wähle einen Bahnhof, um den ersten Abschnitt zu sehen:':'');
+  $('sum').textContent=T.nodirect(nice(S[a]),nice(S[b]))+(H.length?' '+T.change:'');
   $('hubs').innerHTML=H.map(x=>`<button type="button" data-h="${x.h}">${esc(nice(S[x.h]))}</button>`).join('');return}
- const dt=day();let not=0;$('dl').textContent='Reisetag'+(dt?' ('+WD[(dt.getDay()+6)%7]+')':'');
+ const dt=day();let not=0;$('dl').textContent=T.date+(dt?' ('+WD[(dt.getDay()+6)%7]+')':'');
  if(dt){const y=R.filter(t=>t.old||runs(t,dt));if(y.some(t=>!t.old)||gone){not=R.length-y.length;R=y}else if(!gone){not=-1}}
  must(R);
  const o=$('sort').value,few=t=>t.c<15,by={dep:(x,y)=>x.dep-y.dep,low:(x,y)=>few(x)-few(y)||x.exp-y.exp,refund:(x,y)=>few(x)-few(y)||back(y)-back(x),flex:(x,y)=>few(x)-few(y)||y.late-x.late}[o];R.sort(by);
  const G=R.filter(t=>!few(t)&&(!t.old||gone));
  if(G.length>1){const l=[...G].sort((x,y)=>x.exp-y.exp),A=l[0],Z=l.at(-1),m=[...G].sort((x,y)=>back(y)-back(x))[0];
-  $('sum').innerHTML=`Am zuverlässigsten ist <b>${esc(A.n)} um ${hm(A.dep)} Uhr</b> mit ${dt?'voraussichtlich':'durchschnittlich'} ${Math.round(A.exp)} Min. Verspätung. Am schlechtesten schneidet <b>${esc(Z.n)} um ${hm(Z.dep)} Uhr</b> mit ${Math.round(Z.exp)} Min. ab. `+(back(m)>0?`Selbst beim Zug mit der höchsten Entschädigung, ${esc(m.n)} um ${hm(m.dep)} Uhr, gibt es im Schnitt nur ${p1(back(m))} des Fahrpreises zurück.`:'Bei keinem dieser Züge gab es nach den erfassten Daten eine Entschädigung.')}
- else $('sum').textContent=`${R.length} ${R.length>1?'direkte Züge':'direkter Zug'} erfasst. Für einen verlässlichen Vergleich gibt es zu wenige Daten.`;
- if(gone)$('sum').insertAdjacentHTML('beforeend',' <b>Seit dem Fahrplanwechsel am 13. Dezember wurde keiner dieser Züge mehr erfasst.</b>');
- if(dt&&!gone){const w=WD[(dt.getDay()+6)%7].toLowerCase()+'s';$('sum').insertAdjacentHTML('beforeend',not<0?` <b>Keiner dieser Züge fuhr bisher regelmäßig ${w}.</b>`:not?` <span class="nt">${not===1?'Ein weiterer Zug fährt':not+' weitere Züge fahren'} ${w} meist nicht und ${not===1?'ist':'sind'} ausgeblendet. An Feiertagen kann der Fahrplan abweichen.</span>`:' <span class="nt">An Feiertagen kann der Fahrplan abweichen.</span>')}
+  $('sum').innerHTML=T.sum(esc(A.n),hm(A.dep),Math.round(A.exp),esc(Z.n),hm(Z.dep),Math.round(Z.exp),!!dt)+' '+(back(m)>0?T.pay(esc(m.n),hm(m.dep),p1(back(m))):T.payNo)}
+ else $('sum').textContent=T.little(R.length);
+ if(gone)$('sum').insertAdjacentHTML('beforeend',` <b>${T.gone}</b>`);
+ if(dt&&!gone){const w=WD[(dt.getDay()+6)%7];$('sum').insertAdjacentHTML('beforeend',not<0?` <b>${T.dayNone(w)}</b>`:` <span class="nt">${not?T.dayHid(not,w)+' ':''}${T.hol}</span>`)}
  $('key').hidden=false;
- $('list').innerHTML=R.map(t=>{const w=[t.h[0],t.h[1],t.h[2],t.h[3]+t.h[4]],lab=`Von ${t.c} Fahrten: ${w[0]} mit weniger als 6 Minuten Verspätung, ${w[1]} mit 6 bis 19, ${w[2]} mit 20 bis 59, ${w[3]} mit 60 oder mehr`,dd=Math.floor(t.arr/1440)-Math.floor((t.arr-t.dur)/1440);
- return`<article class="t"><div><strong>${hm(t.dep)} – ${hm(t.arr)}${dd?' +'+dd:''}</strong><small>${esc(t.n)}, ${Math.floor(t.dur/60)} Std. ${t.dur%60} Min.</small></div><div class="avg">${Math.round(t.exp)} Min.<br><span>${dt?'erwartet':'im Schnitt'}</span></div><div class="bw"><div class="bar" role="img" aria-label="${lab}">${w.map((v,i)=>v?`<div style="width:${v/t.c*100}%;background:var(--${'abcd'[i]})"></div>`:'').join('')}</div><small>${t.c} Fahrten erfasst, im Schnitt ${Math.round(t.avg)} Min.${few(t)?', zu wenige für ein klares Bild':''}${t.x?`, dazu ${t.x} ausgefallen`:''}${t.old?'. Zuletzt erfasst: '+month(t.old):''}</small></div><div class="r">20+ Min. zu spät: <b>${pc(t.late)}</b><br>60+ Min. zu spät: <b>${pc(t.h1+t.h2)}</b><br>Entschädigung im Schnitt: <b>${p1(back(t))}</b></div>${hist(t)}</article>`}).join('')}
+ $('list').innerHTML=R.map(t=>{const w=[t.h[0],t.h[1],t.h[2],t.h[3]+t.h[4]],lab=T.bar(t.c,w),dd=Math.floor(t.arr/1440)-Math.floor((t.arr-t.dur)/1440);
+ return`<article class="t"><div><strong>${hm(t.dep)} – ${hm(t.arr)}${dd?' +'+dd:''}</strong><small>${esc(t.n)}, ${T.dur(Math.floor(t.dur/60),t.dur%60)}</small></div><div class="avg">${T.min(Math.round(t.exp))}<br><span>${dt?T.expd:T.avg}</span></div><div class="bw"><div class="bar" role="img" aria-label="${lab}">${w.map((v,i)=>v?`<div style="width:${v/t.c*100}%;background:var(--${'abcd'[i]})"></div>`:'').join('')}</div><small>${T.trips(t.c,Math.round(t.avg),few(t),t.x,t.old?month(t.old):'')}</small></div><div class="r">${T.l20} <b>${pc(t.late)}</b><br>${T.l60} <b>${pc(t.h1+t.h2)}</b><br>${T.ref} <b>${p1(back(t))}</b></div>${hist(t)}</article>`}).join('')}
 const state=()=>Object.fromEntries(IDS.map(i=>[i,i==='old'?$(i).checked:$(i).value]));
 const go=()=>{try{localStorage.setItem('tdf',JSON.stringify(state()))}catch{}if(D)draw()};
 let sv={};try{sv=JSON.parse(localStorage.getItem('tdf'))||{}}catch{}
 $('from').value='Berlin Hbf';$('to').value='Frankfurt (Main) Hbf';
 const put=s=>{for(const i of IDS)if(s?.[i]!=null)i==='old'?$(i).checked=s[i]:$(i).value=s[i]};put(sv);
+setLang(pickLang());
+const menu=o=>{$('lm').hidden=!o;$('lb').setAttribute('aria-expanded',o);if(o)$('lm').querySelector('[aria-current]').focus()};
+$('lb').onclick=()=>menu($('lm').hidden);$('lm').onclick=e=>{const l=e.target.closest('button')?.dataset.l;if(l){try{localStorage.setItem('tdf-lang',l)}catch{}setLang(l);menu(0);$('lb').focus()}};
+document.addEventListener('click',e=>{if(!$('lang').contains(e.target))menu(0)});
+$('lang').addEventListener('keydown',e=>{if(e.key==='Escape'){menu(0);$('lb').focus()}const B=[...$('lm').querySelectorAll('button')],k=B.indexOf(document.activeElement);if(k>=0&&/Arrow(Up|Down)/.test(e.key)){e.preventDefault();B[(k+(e.key==='ArrowDown'?1:2))%3].focus()}});
 $('date').min=iso(plus(0));$('date').max=LAST;if(!day())$('date').value=iso(plus(1));
 $('f').addEventListener('input',()=>setTimeout(go));for(const i of['g','flt'])$(i).addEventListener('input',go);
 $('f').addEventListener('submit',e=>{e.preventDefault();go();document.activeElement?.blur();const t=['must','cal','sum'].map($).find(x=>!x.hidden);t?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
@@ -192,6 +210,5 @@ for(const i of['from','to'])$(i).addEventListener('input',()=>delete $('cd').dat
 $('swap').onclick=()=>{const x=$('from').value;$('from').value=$('to').value;$('to').value=x;go()};
 $('hubs').onclick=e=>{const h=e.target.dataset?.h;if(h){$('to').value=nice(D.stations[h]);go()}};
 H=window.HISTORY;
-Promise.resolve(window.DATA).then(d=>{if(!d)throw 0;D=d;D.norm=d.stations.map(norm);$('st').innerHTML=d.stations.map(nice).sort((a,b)=>a.localeCompare(b,'de')).map(s=>`<option value="${esc(s)}">`).join('');
- const f=s=>{const[y,m,q]=s.split('-');return new Date(y,m-1,q).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})};$('span').textContent=f(d.from)+' bis '+f(d.to);draw()}).catch(()=>{$('sum').textContent='Die Verspätungsdaten konnten nicht geladen werden. Lade die Seite neu.'});
+Promise.resolve(window.DATA).then(d=>{if(!d)throw 0;D=d;D.norm=d.stations.map(norm);$('st').innerHTML=d.stations.map(nice).sort((a,b)=>a.localeCompare(b,'de')).map(s=>`<option value="${esc(s)}">`).join('');setLang(lang)}).catch(()=>{$('sum').textContent=T.failed});
 }</script></body></html>
