@@ -1,6 +1,6 @@
 # Train delay finder
 
-A static website: no server code, accounts or tracking. Open `index.html` to use it on your computer.
+A static website in German, live at https://vineethmantony.github.io/train-delay-finder/. No server code, accounts or tracking. Open `index.html` to use it on your computer.
 
 ## Put it online
 
