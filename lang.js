@@ -1,7 +1,7 @@
 // All texts of the page. Every language needs the same keys. Functions get numbers and names that are already formatted.
 {const le=n=>/^[AEIOU]/.test(n)?'l’'+n:'le '+n; // French article
 window.TEXT={
-de:{loc:'de-DE',cDirect:'Direkt erreichbar',cOther:'Weitere Bahnhöfe',cNone:'Kein Bahnhof gefunden. Daten gibt es nur für größere Bahnhöfe.',cAll:'Alle Bahnhöfe',comma:',',pct:'\u00a0%',
+de:{loc:'de-DE',cDirect:'Direkt erreichbar',cOther:'Weitere Bahnhöfe',cNone:'Kein Bahnhof gefunden. Daten gibt es nur für Bahnhöfe mit Fernzügen.',cAll:'Alle Bahnhöfe',comma:',',pct:'\u00a0%',
 title:'Zugspätze – wie die Zugspitze, nur mit Verspätung',tag:'Wie die Zugspitze, nur mit Verspätung',lang:'Sprache',
 from:'Von',to:'Nach',swap:'Start und Ziel tauschen',date:'Reisetag',go:'Zug finden',
 mustH:'Wann musst du losfahren?',mustP:'Der späteste Zug, mit dem du rechtzeitig ankommst. Ausfälle sind eingerechnet.',by:'Am Bahnhof sein um',sure:'Wie sicher soll es sein?',s80:'Ziemlich sicher (80 %)',s90:'Sicher (90 %)',s95:'Sehr sicher (95 %)',
@@ -18,7 +18,7 @@ cellEst:n=>`geschätzt ${n} Minuten`,noData:'keine Daten',tellNo:'keine Daten.',
 byHour:'Deine Verbindung nach Abfahrtszeit (Uhr)',byDay:'Nach Wochentag',byMonth:'Nach Monat',red:'Rot markiert: dein Reisetag.',
 needTime:'Gib eine Uhrzeit ein.',none:'Kein Zug schafft das am selben Tag',noneP:t=>`Bis ${t} Uhr kommt kein ausreichend erfasster direkter Zug an. Wähle eine spätere Uhrzeit oder fahr am Vortag.`,
 take:(n,t)=>`Nimm den ${n} um ${t} Uhr`,unsure:'So sicher ist kein Zug',best:(n,t)=>`Am besten steht der ${n} um ${t} Uhr da.`,hit:(a,b,t)=>`Er war bei etwa <b>${a} von ${b}</b> Fahrten bis ${t} Uhr da.`,later:(t,p)=>`Eine Verbindung später, um ${t} Uhr, wären es nur noch ${p}.`,early:'Wenn es wirklich wichtig ist, fahr früher oder am Vortag.',walk:'Gerechnet bis zur Ankunft am Bahnhof. Plane den Weg zum Ziel extra ein.',gap:n=>`planmäßig ${n} Min. vor deiner Zeit da`,
-two:'Wähle zwei verschiedene Bahnhöfe.',pick:'Wähle Start und Ziel aus der Liste. Daten gibt es nur für größere Bahnhöfe.',nodirect:(a,b)=>`Von ${a} nach ${b} ist kein direkter Zug erfasst.`,change:'Du könntest hier umsteigen. Wähle einen Bahnhof, um den ersten Abschnitt zu sehen:',
+two:'Wähle zwei verschiedene Bahnhöfe.',pick:'Wähle Start und Ziel aus der Liste. Daten gibt es nur für Bahnhöfe mit Fernzügen.',nodirect:(a,b)=>`Von ${a} nach ${b} ist kein direkter Zug erfasst.`,change:'Du könntest hier umsteigen. Wähle einen Bahnhof, um den ersten Abschnitt zu sehen:',
 sum:(a,at,am,z,zt,zm,exp)=>`Am zuverlässigsten ist <b>${a} um ${at} Uhr</b> mit ${exp?'voraussichtlich':'durchschnittlich'} ${am} Min. Verspätung. Am schlechtesten schneidet <b>${z} um ${zt} Uhr</b> mit ${zm} Min. ab.`,
 pay:(n,t,p)=>`Selbst beim Zug mit der höchsten Entschädigung, ${n} um ${t} Uhr, gibt es im Schnitt nur ${p} des Fahrpreises zurück.`,payNo:'Bei keinem dieser Züge gab es nach den erfassten Daten eine Entschädigung.',
 little:n=>`${n} ${n>1?'direkte Züge':'direkter Zug'} erfasst. Für einen verlässlichen Vergleich gibt es zu wenige Daten.`,gone:'Seit dem Fahrplanwechsel am 13. Dezember wurde keiner dieser Züge mehr erfasst.',
@@ -26,7 +26,7 @@ dayNone:d=>`Keiner dieser Züge fuhr bisher regelmäßig ${d.toLowerCase()}s.`,d
 bar:(n,w)=>`Von ${n} Fahrten: ${w[0]} mit weniger als 6 Minuten Verspätung, ${w[1]} mit 6 bis 19, ${w[2]} mit 20 bis 59, ${w[3]} mit 60 oder mehr`,expd:'erwartet',avg:'im Schnitt',
 trips:(n,a,few,x,old)=>`${n} Fahrten erfasst, im Schnitt ${a} Min.${few?', zu wenige für ein klares Bild':''}${x?`, dazu ${x} ausgefallen`:''}${old?'. Zuletzt erfasst: '+old:''}`,l20:'20+ Min. zu spät:',l60:'60+ Min. zu spät:',ref:'Entschädigung im Schnitt:'},
 
-en:{loc:'en-GB',cDirect:'Direct trains',cOther:'Other stations',cNone:'No station found. There is only data for larger stations.',cAll:'All stations',comma:'.',pct:'%',
+en:{loc:'en-GB',cDirect:'Direct trains',cOther:'Other stations',cNone:'No station found. There is only data for stations with long-distance trains.',cAll:'All stations',comma:'.',pct:'%',
 title:'Zugspätze – like the Zugspitze, Germany\'s highest mountain, but for late trains',tag:'Like the Zugspitze, Germany\'s highest mountain, but for late trains',lang:'Language',
 from:'From',to:'To',swap:'Swap start and destination',date:'Travel date',go:'Find a train',
 mustH:'When do you need to leave?',mustP:'The latest train that gets you there on time. Cancellations are included.',by:'Be at the station by',sure:'How sure do you want to be?',s80:'Fairly sure (80%)',s90:'Sure (90%)',s95:'Very sure (95%)',
@@ -43,7 +43,7 @@ cellEst:n=>`estimated ${n} minutes`,noData:'no data',tellNo:'no data.',tellEst:n
 byHour:'Your connection by departure time (hours)',byDay:'By weekday',byMonth:'By month',red:'Marked in red: your travel date.',
 needTime:'Enter a time.',none:'No train makes it on the same day',noneP:t=>`No direct train with enough data arrives by ${t}. Choose a later time or travel the day before.`,
 take:(n,t)=>`Take the ${n} at ${t}`,unsure:'No train is that reliable',best:(n,t)=>`The ${n} at ${t} is your best bet.`,hit:(a,b,t)=>`It arrived by ${t} on about <b>${a} of ${b}</b> trips.`,later:(t,p)=>`One train later, at ${t}, the chance drops to ${p}.`,early:'If it really matters, leave earlier or the day before.',walk:'Counted up to arrival at the station. Allow extra time to reach your final destination.',gap:n=>`scheduled ${n} min before your time`,
-two:'Choose two different stations.',pick:'Choose start and destination from the list. There is only data for larger stations.',nodirect:(a,b)=>`There is no direct train on record from ${a} to ${b}.`,change:'You could change here. Choose a station to see the first leg:',
+two:'Choose two different stations.',pick:'Choose start and destination from the list. There is only data for stations with long-distance trains.',nodirect:(a,b)=>`There is no direct train on record from ${a} to ${b}.`,change:'You could change here. Choose a station to see the first leg:',
 sum:(a,at,am,z,zt,zm,exp)=>`The most reliable train is <b>${a} at ${at}</b>, ${exp?'expected to be':'on average'} ${am} min late. The worst is <b>${z} at ${zt}</b>, at ${zm} min.`,
 pay:(n,t,p)=>`Even the train with the highest compensation, ${n} at ${t}, returns only ${p} of the fare on average.`,payNo:'None of these trains would have paid compensation on the recorded trips.',
 little:n=>`${n} direct ${n>1?'trains':'train'} on record. There is too little data for a reliable comparison.`,gone:'None of these trains has been recorded since the timetable change on 13 December.',
@@ -51,7 +51,7 @@ dayNone:d=>`None of these trains has regularly run on ${d}s.`,dayHid:(n,d)=>`${n
 bar:(n,w)=>`Of ${n} trips: ${w[0]} less than 6 minutes late, ${w[1]} 6 to 19, ${w[2]} 20 to 59, ${w[3]} 60 or more`,expd:'expected',avg:'on average',
 trips:(n,a,few,x,old)=>`${n} trips recorded, ${a} min on average${few?', too few for a clear picture':''}${x?`, plus ${x} cancelled`:''}${old?'. Last recorded: '+old:''}`,l20:'20+ min late:',l60:'60+ min late:',ref:'Average compensation:'},
 
-fr:{loc:'fr-FR',cDirect:'Trains directs',cOther:'Autres gares',cNone:'Aucune gare trouvée. Seules les grandes gares ont des données.',cAll:'Toutes les gares',comma:',',pct:'\u00a0%',
+fr:{loc:'fr-FR',cDirect:'Trains directs',cOther:'Autres gares',cNone:'Aucune gare trouvée. Seules les gares desservies par des trains grandes lignes ont des données.',cAll:'Toutes les gares',comma:',',pct:'\u00a0%',
 title:'Zugspätze – comme la Zugspitze, le plus haut sommet d\'Allemagne, mais pour les trains en retard',tag:'Comme la Zugspitze, le plus haut sommet d\'Allemagne, mais pour les trains en retard',lang:'Langue',
 from:'De',to:'À',swap:'Inverser le départ et la destination',date:'Date du voyage',go:'Trouver un train',
 mustH:'Quand dois-tu partir\u00a0?',mustP:'Le dernier train qui te fait arriver à l’heure. Les suppressions sont prises en compte.',by:'Être à la gare à',sure:'Avec quelle certitude\u00a0?',s80:'Assez sûr (80\u00a0%)',s90:'Sûr (90\u00a0%)',s95:'Très sûr (95\u00a0%)',
@@ -68,7 +68,7 @@ cellEst:n=>`estimation ${n} minutes`,noData:'aucune donnée',tellNo:'aucune donn
 byHour:'Ton trajet selon l’heure de départ',byDay:'Selon le jour de la semaine',byMonth:'Selon le mois',red:'En rouge\u00a0: ta date de voyage.',
 needTime:'Indique une heure.',none:'Aucun train n’y arrive le même jour',noneP:t=>`Aucun train direct avec assez de données n’arrive avant ${t}. Choisis une heure plus tardive ou pars la veille.`,
 take:(n,t)=>`Prends ${le(n)} de ${t}`,unsure:'Aucun train n’est aussi fiable',best:(n,t)=>`Le meilleur choix est ${le(n)} de ${t}.`,hit:(a,b,t)=>`Il était arrivé à ${t} au plus tard pour environ <b>${a} trajets sur ${b}</b>.`,later:(t,p)=>`Avec le train suivant, à ${t}, la probabilité n’est plus que de ${p}.`,early:'Si c’est vraiment important, pars plus tôt ou la veille.',walk:'Calculé jusqu’à l’arrivée en gare. Prévois en plus le temps pour rejoindre ta destination finale.',gap:n=>`arrivée prévue ${n} min avant ton heure`,
-two:'Choisis deux gares différentes.',pick:'Choisis le départ et la destination dans la liste. Seules les grandes gares ont des données.',nodirect:(a,b)=>`Aucun train direct enregistré entre ${a} et ${b}.`,change:'Tu pourrais changer ici. Choisis une gare pour voir la première partie du trajet\u00a0:',
+two:'Choisis deux gares différentes.',pick:'Choisis le départ et la destination dans la liste. Seules les gares desservies par des trains grandes lignes ont des données.',nodirect:(a,b)=>`Aucun train direct enregistré entre ${a} et ${b}.`,change:'Tu pourrais changer ici. Choisis une gare pour voir la première partie du trajet\u00a0:',
 sum:(a,at,am,z,zt,zm,exp)=>`Le train le plus fiable est ${le(a)[1]==='’'?'l’':'le '}<b>${a} de ${at}</b>, avec ${exp?'probablement ':''}${am} min de retard${exp?'':' en moyenne'}. Le pire est ${le(z)[1]==='’'?'l’':'le '}<b>${z} de ${zt}</b>, avec ${zm} min.`,
 pay:(n,t,p)=>`Même le train le mieux indemnisé, ${le(n)} de ${t}, ne rembourse en moyenne que ${p} du prix du billet.`,payNo:'Aucun de ces trains n’aurait donné droit à une indemnisation sur les trajets enregistrés.',
 little:n=>`${n} ${n>1?'trains directs enregistrés':'train direct enregistré'}. Il y a trop peu de données pour une comparaison fiable.`,gone:'Aucun de ces trains n’a été enregistré depuis le changement d’horaire du 13 décembre.',

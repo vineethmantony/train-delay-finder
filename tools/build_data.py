@@ -1,27 +1,23 @@
-"""Build data.js from monthly stop-level parquet files (DB Timetables API, CC BY 4.0)."""
+"""Build data.js, days/ and the last years of history.js from the files made by fetch.py (DB Timetables API, CC BY 4.0)."""
 import os, duckdb, json, sys, itertools, collections
 src, out, today = sys.argv[1], sys.argv[2], sys.argv[3]
 NEW = '2026-12-13'          # timetable change
 c = duckdb.connect()
-c.sql(f"""create table s as select station, train_name as nm, coalesce(final_destination_station,'') as dest, is_canceled as x, train_line_ride_id as rid,
-  arrival_planned_time as ap, arrival_change_time as ac, departure_planned_time as dp,
-  coalesce(arrival_planned_time,departure_planned_time) as t, delay_in_min as d,
-  regexp_extract(train_line_ride_id,'^(-?\\d+)-(\\d{{10}})$',1) as h,
-  try_strptime('20'||regexp_extract(train_line_ride_id,'-(\\d{{10}})$',1),'%Y%m%d%H%M') as st
-  from read_parquet('{src}',union_by_name=true)
-  where train_type in ('ICE','IC','EC','ECE','FLX','RJ','RJX','TGV','NJ','EN') and time < '{today}'""")
-# hours in which most trains show exactly 0 min delay = delay updates were never collected
-c.sql("""create table bad as select t::date as d0, hour(t) as h0 from s group by 1,2
-  having count(*)>=25 and avg((d=0)::int)>=0.6""")
-tot = c.sql("select count(*) from s").fetchall()[0][0]
-# The source stores "0 min late" when no live report was collected. A stop only counts if the source checked
-# the live feed within 9 hours after it (tools/checks.csv: date, hour, stations checked).
-checks = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'checks.csv')
-c.sql(f"create table k as select d::date::timestamp+to_hours(h) as at from read_csv('{checks}') where n>=40 order by 1")
-# trips with four or more stops, all exactly on time to the minute, are missing reports too
-c.sql("""create table zero as select rid from (select rid, x, d, ap, ac from s) group by 1 having count(*)>=4 and not bool_or(x) and bool_and(d=0 and (ac is null or ac=ap))""")
-c.sql("""create table g as select s.*, bad.d0 is not null or z.rid is not null or k.at is null or date_diff('minute',s.t,k.at)>=540 as skip
-  from s asof left join k on s.t<k.at left join bad on s.t::date=d0 and hour(s.t)=h0 left join zero z on z.rid=s.rid where s.st is not null order by nm""")
+# A stop without a live report has an empty "ac" and is left out instead of being counted as on time.
+# x: arrival cancelled (at the first station: departure cancelled), xd: departure cancelled
+c.sql(f"""create table g as select distinct on (id) station, train_type||' '||train_number as nm, coalesce(dest,'') as dest, case when ap is null then dx else ax end as x, dx as xd,
+  regexp_replace(id,'-\\d+$','') as rid, ap, ac, dp, coalesce(ap,dp) as t, try_strptime('20'||regexp_extract(id,'-(\\d{{10}})-\\d+$',1),'%Y%m%d%H%M') as st,
+  ap is not null and ac is null and not ax as skip
+  from read_parquet('{src}') where coalesce(ap,dp) < '{today}' order by id, ac is null""")
+c.sql("delete from g where st is null")
+# Finished months store the planned time when a report is missing. Hours full of exact zeros and trips
+# with four or more stops that are all exact zeros are such gaps, not punctual trains.
+c.sql("""create table bad as select t::date as d0, hour(t) as h0 from g where ap is not null and not x and not skip group by 1,2
+  having (count(*)>=25 and avg((ac=ap)::int)>=0.6) or (count(*)>=50 and avg((ac=ap)::int)>=0.45)""")
+c.sql("create table zero as select rid from g where ap is not null group by 1 having count(*)>=4 and not bool_or(x) and coalesce(bool_and(ac=ap),false)")
+c.sql("""create or replace table g as select g.* replace (skip or (ap is not null and not x and ac=ap and (b.d0 is not null or z.rid is not null)) as skip)
+  from g left join bad b on t::date=b.d0 and hour(t)=b.h0 left join zero z on z.rid=g.rid order by nm""")
+tot = c.sql("select count(*) from g").fetchall()[0][0]
 
 import datetime as D
 print('rows', tot, 'skipped', c.sql("select count(*) from g where skip").fetchall()[0][0])
@@ -107,7 +103,7 @@ def route_calendars(names, folder):
     day0 = D.date(2024, 7, 1); n = (end.date()-day0).days; idx = {s: i for i, s in enumerate(names)}
     os.makedirs(folder, exist_ok=True)
     c.sql("""create table legs as select a.station as o, b.station as z, a.dp::date as d, avg(least(180, greatest(0, date_diff('minute', b.ap, b.ac)))) as v
-      from g a join g b on a.rid = b.rid and a.dp < b.ap where not a.x and not b.x and not b.skip and b.ac is not null and a.dp >= '2024-07-01' group by 1,2,3""")
+      from g a join g b on a.rid = b.rid and a.dp < b.ap where not a.xd and not b.x and not b.skip and b.ac is not null and a.dp >= '2024-07-01' group by 1,2,3""")
     out = collections.defaultdict(dict)
     for o, z, d, v in c.sql("select * from legs").fetchall():
         k = (d-day0).days
@@ -123,3 +119,13 @@ data = {'from': str(mm[0]), 'to': str(mm[1]), 'rows': used, 'stations': list(sta
 open(out, 'w', encoding='utf-8').write('window.DATA='+json.dumps(data, ensure_ascii=False, separators=(',', ':'))+';\n')
 print(len(trains), 'trains', len(stations), 'stations', 'old', sum('l' in t for t in trains), 'rows', used)
 route_calendars(list(stations), os.path.join(os.path.dirname(os.path.abspath(out)), 'days'))
+# yearly station figures from own counts (2015 to 2024 are official)
+hp = os.path.join(os.path.dirname(os.path.abspath(out)), 'history.js')
+H = json.loads(open(hp, encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
+for s, y, o, n in c.sql("""select station, year(ap), round(100*avg((date_diff('minute',ap,ac)<6)::int)), count(*) from g
+  where ap >= '2025-01-01' and not x and not skip and split_part(nm,' ',1) in ('ICE','IC','EC','ECE') group by 1,2""").fetchall():
+    v = H['st'].get(s)
+    if v and n > 300 and y-2015 < len(v): v[y-2015] = int(o)
+open(hp, 'w', encoding='utf-8').write('window.HISTORY='+json.dumps(H, ensure_ascii=False, separators=(',', ':'))+';\n')
+print('last days', c.sql("select t::date, count(*), count(distinct hour(t)), count(distinct station), round(avg(skip::int),3) from g group by 1 order by 1 desc limit 30").fetchall())
+print('months', c.sql("""select strftime(ap,'%Y-%m'), count(*), round(100*avg(skip::int),1), round(100*avg((date_diff('minute',ap,ac)<6)::int) filter(where not x),1), round(100*avg(x::int),1) from g where ap is not null group by 1 order by 1""").fetchall())
