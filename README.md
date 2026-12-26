@@ -10,6 +10,7 @@ Upload everything in this folder to any static web host, such as your own web sp
 
 - `index.html`: the page, its styles and its code
 - `data.js`: delay statistics per train, July 2024 to 25 December 2026
+- `days/`: one file per destination with daily average delays of every direct connection
 - `history.js`: yearly punctuality per station since 2015 and for Germany since 2010
 - `fonts/`: Barlow (SIL Open Font License)
 - `tools/build_data.py`: rebuilds `data.js` from newer records
@@ -19,7 +20,7 @@ Upload everything in this folder to any static web host, such as your own web sp
 The numbers are a snapshot and do not update by themselves. You need Python and `pip install duckdb`.
 
 1. Download the monthly `data-YYYY-MM.parquet` files from the `monthly_data_releases` folder of https://github.com/Statophobia/deutsche-bahn-data
-2. Run `python tools/build_data.py "path/to/files/*.parquet" data.js 2027-02-01`. The date is the first day to leave out. Then change the `?v=` value after `data.js` near the end of `index.html`, so browsers load the new file.
+2. Run `python tools/build_data.py "path/to/files/*.parquet" data.js 2027-02-01`. The date is the first day to leave out. This also rebuilds `days/`. Then, in `index.html`, change the `?v=` value after `data.js` and `VER` so browsers load the new files, and set `DAYS` to the number of days from 1 July 2024 up to the date you used.
 
 March 2025 is nearly empty in that source. The included `data.js` has it rebuilt from raw files, but a fresh build will not.
 After a timetable change, update `NEW` in the script, `LAST` in `index.html` and the 13 December 2026 texts in `index.html`.
@@ -30,7 +31,7 @@ After a timetable change, update `NEW` in the script, `LAST` in `index.html` and
 - A train's history counts only while it kept the same number and ran within 45 minutes of its latest known time. Early arrivals count as 0 minutes. Cancelled trips are counted separately.
 - Weekdays on which a train runs come from the last four months. Trains with fewer than five trips are hidden when better-documented ones exist.
 - Chance of arriving in time: share of trips in the last 12 months (all trips if there are fewer than 30) that arrived by then. Cancelled trips count as not arrived. Tested on September to November 2026 with earlier data only: where 90 to 95% was shown, 93% arrived in time.
-- Calendar: past days are real averages per station. Future days are the weekday average with half of the usual month effect. In a 12-month test the weekday helped a little and the month only slightly.
+- Calendar: past days are real averages of the direct trains on the chosen connection. Future days are the weekday average of its current trains with half of the usual month effect. In a 12-month test the weekday helped a little and the month only slightly.
 - Refund share: 25% from 60 minutes and 50% from 120 minutes, averaged over all trips. Exceptions such as storms and the 4 euro minimum are not included.
 
 ## Credits to keep

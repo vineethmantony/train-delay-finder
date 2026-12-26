@@ -69,7 +69,7 @@ details{grid-column:1/-1}summary{cursor:pointer;font-size:16px;font-weight:600;m
 .hb div::before{content:attr(data-v);position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:14px;font-weight:600}.hl{display:flex;gap:4px;font-size:13px;color:var(--dim)}.hl span{flex:1;text-align:center}
 @media(max-width:820px){.two{grid-template-columns:1fr}}
 </style>
-<section class="w" id="cal" hidden><h2>Wann ist die Bahn pünktlicher?</h2><p class="in">Verspätung im Schnitt, in Minuten. Tippe auf einen Tag.</p>
+<section class="w" id="cal" hidden><h2>Wann ist deine Strecke pünktlicher?</h2><p class="in">Verspätung im Schnitt, in Minuten. Tippe auf einen Tag.</p>
 <div class="two"><div><h3 id="ch"></h3><div class="nav"><button type="button" id="mp" aria-label="Voriger Monat">‹</button><b id="mt" aria-live="polite"></b><button type="button" id="mn" aria-label="Nächster Monat">›</button></div><div class="g7" id="gr"></div>
 <div class="lk"><span><i style="background:#fbe3e4"></i>unter 8</span><span><i style="background:#f6b6ba"></i>8–11</span><span><i style="background:#ee7d84"></i>12–15</span><span><i style="background:#c8101f"></i>16–24</span><span><i style="background:#7d0010"></i>ab 25</span><span>gestrichelt: Schätzung</span></div><p id="cd" class="nt" aria-live="polite"></p></div>
 <div id="wh"></div></div></section>
@@ -91,7 +91,7 @@ footer .w{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px}footer h2{fon
 @media(max-width:700px){footer .w{grid-template-columns:1fr}}
 </style>
 <footer><div class="w"><p><b>Entschädigung:</b> Ab 60 Minuten Verspätung am Ziel gibt es 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Angezeigt ist der Schnitt über alle Fahrten.</p><p><b>Daten:</b> Deutsche Bahn (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, aufbereitet) über <a href="https://github.com/piebro/deutsche-bahn-data">deutsche-bahn-data</a>, <span id="span"></span>. Keine Live-Auskunft, Angaben ohne Gewähr. <a href="https://github.com/vineethmantony/zugspaetze#how-the-numbers-are-made">Quellen und Methode</a></p><p class="by">© 2026 Vineeth Antony</p></div></footer>
-<script src="data.js?v=28bdecab"></script><script src="history.js?v=b91213c9"></script>
+<script src="data.js?v=61f83d42"></script><script src="history.js?v=b91213c9"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nice=s=>s.replace(/\s*(\([^)]*\))\s*/g,' $1 ').trim(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z]/g,'');
@@ -126,16 +126,18 @@ const startDay=(t,d)=>(((d.getDay()+6)%7-t.off)%7+7)%7,runs=(t,d)=>t.days>>start
 const mf=m=>1+.5*(D.month[m]-1),mean=l=>{let n=0,x=0;for(const[k,a]of l||[]){n+=k;x+=k*a}return[n,n?x/n:0]};
 function estimate(R,d){for(const t of R){t.exp=t.avg;if(!d)continue;const same=R.filter(x=>x.wk),w=startDay(t,d),all=mean(same.flatMap(x=>x.wk)),day1=mean(same.map(x=>x.wk[w])),f=all[1]>=1&&day1[0]>=15?day1[1]/all[1]:1;
  const[n,a]=mean(t.wk);let g=f;if(a>=1&&t.wk[w])g=(t.wk[w][0]*t.wk[w][1]/a+30*f)/(t.wk[w][0]+30);t.exp=t.avg*g*mf(d.getMonth())}}
-// calendar of the destination station; day 0 = 1 July 2024
-let view=null;const D0=Date.UTC(2024,6,1),MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-const value=(b,y,m,q)=>{const k=Math.round((Date.UTC(y,m,q)-D0)/864e5),z=D.days[b];if(k<0)return null;if(k<z.length){const c=z.charCodeAt(k);return c===32?null:[c-35,0]}const w=D.week[b][((new Date(y,m,q)).getDay()+6)%7];return w?[Math.round(w*mf(m)),1]:null};
-function calendar(b){const sel=day(),t0=sel||plus(0);view??=[t0.getFullYear(),t0.getMonth()];const[y,m]=view,n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7,now=iso(plus(0));
- $('ch').textContent='Alle Fernzüge nach '+nice(D.stations[b]);$('mt').textContent=MON[m]+' '+y;$('mp').disabled=y===2024&&m===6;$('mn').disabled=y===2027&&m===11;
+// calendar of the chosen connection; day 0 = 1 July 2024. Daily values are loaded per destination.
+let view=null,trip=null;const D0=Date.UTC(2024,6,1),DAYS=908,VER='58df3fed',asked={},MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const load=b=>{if(window.CAL?.[b]||asked[b])return;asked[b]=1;const e=document.createElement('script');e.src=`days/${b}.js?v=${VER}`;e.onload=()=>{if(trip?.b===b)calendar()};e.onerror=()=>delete asked[b];document.head.append(e)};
+const value=(y,m,q)=>{const k=Math.round((Date.UTC(y,m,q)-D0)/864e5);if(k<0)return null;if(k<DAYS){const c=window.CAL?.[trip.b]?.[trip.a]?.charCodeAt(k);return c>32?[c-35,0]:null}
+ const w=(new Date(y,m,q).getDay()+6)%7,all=mean(trip.wk.flat()),d=mean(trip.wk.map(x=>x[w]));return all[0]>=30?[Math.round((d[0]*d[1]+30*all[1])/(d[0]+30)*mf(m)),1]:null};
+function calendar(){load(trip.b);const sel=day(),t0=sel||plus(0);view??=[t0.getFullYear(),t0.getMonth()];const[y,m]=view,n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7,now=iso(plus(0));
+ $('ch').textContent=nice(D.stations[trip.a])+' → '+nice(D.stations[trip.b]);$('mt').textContent=MON[m]+' '+y;$('mp').disabled=y===2024&&m===6;$('mn').disabled=y===2027&&m===11;
  let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(lead);
- for(let q=1;q<=n;q++){const v=value(b,y,m,q),k=iso(new Date(y,m,q)),c=v?'h'+(v[0]<8?1:v[0]<12?2:v[0]<16?3:v[0]<25?4:5)+(v[1]?' est':''):'';
+ for(let q=1;q<=n;q++){const v=value(y,m,q),k=iso(new Date(y,m,q)),c=v?'h'+(v[0]<8?1:v[0]<12?2:v[0]<16?3:v[0]<25?4:5)+(v[1]?' est':''):'';
   h+=`<button type="button" data-q="${k}" class="${c}${sel&&iso(sel)===k?' on':''}" aria-label="${q}. ${MON[m]}: ${v?(v[1]?'geschätzt ':'')+v[0]+' Minuten':'keine Daten'}"${sel&&iso(sel)===k?' aria-pressed="true"':''}>${q}<small>${v?v[0]:'–'}</small></button>`}
- $('gr').innerHTML=h;if(sel&&!$('cd').dataset.k)tell(b,iso(sel))}
-function tell(b,k){const[y,m,q]=k.split('-').map(Number),v=value(b,y,m-1,q),d=new Date(y,m-1,q);$('cd').textContent=`${WD[(d.getDay()+6)%7]}, ${q}. ${MON[m-1]} ${y}: `+(!v?'keine Daten.':v[1]?`voraussichtlich etwa ${v[0]} Minuten Verspätung im Schnitt. Einzelne Tage können stark abweichen.`:v[0]>=56?'im Schnitt mindestens 56 Minuten Verspätung.':`im Schnitt ${v[0]} Minuten Verspätung.`)}
+ $('gr').innerHTML=h;if(sel&&!$('cd').dataset.k)tell(iso(sel));else if($('cd').dataset.k)tell($('cd').dataset.k)}
+function tell(k){const[y,m,q]=k.split('-').map(Number),v=value(y,m-1,q),d=new Date(y,m-1,q);$('cd').textContent=`${WD[(d.getDay()+6)%7]}, ${q}. ${MON[m-1]} ${y}: `+(!v?'keine Daten.':v[1]?`voraussichtlich etwa ${v[0]} Minuten Verspätung im Schnitt. Einzelne Tage können stark abweichen.`:v[0]>=56?'im Schnitt mindestens 56 Minuten Verspätung.':`Züge auf dieser Strecke hatten im Schnitt ${v[0]} Minuten Verspätung.`)}
 // time of day, weekday and month for the direct trains of this connection
 function when(R,d){const T=R.filter(t=>t.wk),avg=l=>{const n=l.reduce((x,t)=>x+t.c,0);return n>=30?l.reduce((x,t)=>x+t.c*t.avg,0)/n:null};
  const hrs=[[0,6],[6,9],[9,12],[12,15],[15,18],[18,21],[21,24]].map(([x,y])=>[x+'–'+y,avg(R.filter(t=>t.dep>=x*60&&t.dep<y*60)),0]).filter(x=>x[1]!=null);
@@ -156,7 +158,7 @@ function must(R){const v=$('by').value;$('must').hidden=!R.some(t=>t.rc);if($('m
 function draw(){const a=find($('from').value),b=find($('to').value),S=D.stations;long(b);$('must').hidden=true;$('cal').hidden=$('flt').hidden=a<0||b<0||a===b;$('hubs').innerHTML='';$('list').innerHTML='';$('key').hidden=true;
  if(a<0||b<0||a===b){$('sum').textContent=a===b&&a>=0?'Wähle zwei verschiedene Bahnhöfe.':'Wähle Start und Ziel aus der Liste. Daten gibt es nur für größere Bahnhöfe.';return}
  let R=pairs(a,b),cur=R.filter(t=>!t.old),gone=0;if(!$('old').checked&&cur.length){R=cur}else gone=!cur.length&&R.length;
- if(b>=0){calendar(b);estimate(R,day());when(R,day())}
+ estimate(R,day());if(R.length){trip={a,b,wk:R.map(t=>t.wk).filter(Boolean)};calendar();when(R,day())}else $('cal').hidden=true;
  if(!R.length){const H=S.map((_,h)=>h===a||h===b?null:{h,n:Math.min(pairs(a,h).length,pairs(h,b).length)}).filter(x=>x&&x.n).sort((x,y)=>y.n-x.n).slice(0,6);
   $('sum').textContent=`Von ${nice(S[a])} nach ${nice(S[b])} ist kein direkter Zug erfasst.`+(H.length?' Du könntest hier umsteigen. Wähle einen Bahnhof, um den ersten Abschnitt zu sehen:':'');
   $('hubs').innerHTML=H.map(x=>`<button type="button" data-h="${x.h}">${esc(nice(S[x.h]))}</button>`).join('');return}
@@ -182,9 +184,9 @@ $('date').min=iso(plus(0));$('date').max=LAST;if(!day())$('date').value=iso(plus
 $('f').addEventListener('input',()=>setTimeout(go));for(const i of['g','flt'])$(i).addEventListener('input',go);
 $('f').addEventListener('submit',e=>{e.preventDefault();go();document.activeElement?.blur();const t=['must','cal','sum'].map($).find(x=>!x.hidden);t?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
 for(const i of['from','to'])$(i).addEventListener('focus',e=>e.target.select());
-const move=n=>{const d=new Date(view[0],view[1]+n,1);view=[d.getFullYear(),d.getMonth()];calendar(find($('to').value))};
+const move=n=>{const d=new Date(view[0],view[1]+n,1);view=[d.getFullYear(),d.getMonth()];calendar()};
 $('mp').onclick=()=>move(-1);$('mn').onclick=()=>move(1);
-$('gr').onclick=e=>{const k=e.target.closest('button')?.dataset.q;if(!k)return;$('cd').dataset.k=k;if(k>=iso(plus(0))&&k<=LAST){$('date').value=k;go();$('gr').querySelector(`[data-q="${k}"]`)?.focus({preventScroll:true})}tell(find($('to').value),k)};
+$('gr').onclick=e=>{const k=e.target.closest('button')?.dataset.q;if(!k)return;$('cd').dataset.k=k;if(k>=iso(plus(0))&&k<=LAST){$('date').value=k;go();$('gr').querySelector(`[data-q="${k}"]`)?.focus({preventScroll:true})}tell(k)};
 $('date').addEventListener('input',()=>{const d=day();if(d)view=[d.getFullYear(),d.getMonth()];delete $('cd').dataset.k});
 for(const i of['from','to'])$(i).addEventListener('input',()=>delete $('cd').dataset.k);
 $('swap').onclick=()=>{const x=$('from').value;$('from').value=$('to').value;$('to').value=x;go()};

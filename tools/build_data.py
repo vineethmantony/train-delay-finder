@@ -1,5 +1,5 @@
 """Build data.js from monthly stop-level parquet files (DB Timetables API, CC BY 4.0)."""
-import duckdb, json, sys, itertools, collections
+import os, duckdb, json, sys, itertools, collections
 src, out, today = sys.argv[1], sys.argv[2], sys.argv[3]
 NEW = '2026-12-13'          # timetable change
 c = duckdb.connect()
@@ -88,23 +88,31 @@ for nm in names:
         if not cur: t['l'] = last.strftime('%Y-%m')
         if bad: t['x'] = bad
         trains.append(t)
-def calendar(names):
-    """Per station: average arrival delay for every day since DAY0 (one character each: '#' = 0 min, blank = too few trains),
-    average per weekday, and for all stations together a factor per calendar month."""
-    day0 = D.date(2024, 7, 1); n = (end.date()-day0).days
+def month_factors():
+    """Factor per calendar month for all stations together, every year counting the same."""
     q = "from g where not skip and not x and ap is not null and ac is not null and ap >= '2024-07-01'"
-    v = "least(180, greatest(0, date_diff('minute', ap, ac)))"
-    rows = {s: [' ']*n for s in names}
-    for s, d, a in c.sql(f"select station, ap::date, avg({v}) {q} group by 1,2 having count(*) >= 5").fetchall():
-        if s in rows and 0 <= (d-day0).days < n: rows[s][(d-day0).days] = chr(35+min(56, round(a)))
-    wd = {s: [0]*7 for s in names}
-    for s, w, a in c.sql(f"select station, isodow(ap), avg({v}) {q} group by 1,2 having count(*) >= 30").fetchall():
-        if s in wd: wd[s][int(w)-1] = round(a, 1)
-    m = c.sql(f"select mo, avg(a) from (select month(ap) as mo, year(ap) as y, avg({v}) as a {q} group by 1,2) group by 1 order by 1").fetchall()
+    m = c.sql(f"select mo, avg(a) from (select month(ap) as mo, year(ap) as y, avg(least(180, greatest(0, date_diff('minute', ap, ac)))) as a {q} group by 1,2) group by 1 order by 1").fetchall()
     g = sum(a for _, a in m)/12
-    return {'days': [''.join(rows[s]) for s in names], 'week': [wd[s] for s in names], 'month': [round(a/g, 2) for _, a in m]}
+    return [round(a/g, 2) for _, a in m]
+def route_calendars(names, folder):
+    """One file per destination: for every direct origin the average arrival delay of each day since 1 July 2024,
+    one character per day ('#' = 0 min, blank = no train recorded)."""
+    day0 = D.date(2024, 7, 1); n = (end.date()-day0).days; idx = {s: i for i, s in enumerate(names)}
+    os.makedirs(folder, exist_ok=True)
+    c.sql("""create table legs as select a.station as o, b.station as z, a.dp::date as d, avg(least(180, greatest(0, date_diff('minute', b.ap, b.ac)))) as v
+      from g a join g b on a.rid = b.rid and a.dp < b.ap where not a.x and not b.x and not b.skip and b.ac is not null and a.dp >= '2024-07-01' group by 1,2,3""")
+    out = collections.defaultdict(dict)
+    for o, z, d, v in c.sql("select * from legs").fetchall():
+        k = (d-day0).days
+        if o in idx and z in idx and 0 <= k < n:
+            out[idx[z]].setdefault(idx[o], [' ']*n)[k] = chr(35+min(56, round(v)))
+    for z in range(len(names)):
+        rows = {o: ''.join(s) for o, s in sorted(out[z].items()) if n-s.count(' ') >= 20}
+        open(os.path.join(folder, f'{z}.js'), 'w', encoding='utf-8').write(f'(window.CAL??={{}})[{z}]='+json.dumps(rows, separators=(',', ':'))+';\n')
+    print(sum(len(v) for v in out.values()), 'direct connections with daily values')
 mm = c.sql("select min(t)::date, max(t)::date from g where t>='2024-07-01'").fetchall()[0]
 used = c.sql("select count(*) from g where not skip").fetchall()[0][0]
-data = {'from': str(mm[0]), 'to': str(mm[1]), 'rows': used, 'stations': list(stations), **calendar(list(stations)), 'trains': trains}
+data = {'from': str(mm[0]), 'to': str(mm[1]), 'rows': used, 'stations': list(stations), 'month': month_factors(), 'trains': trains}
 open(out, 'w', encoding='utf-8').write('window.DATA='+json.dumps(data, ensure_ascii=False, separators=(',', ':'))+';\n')
 print(len(trains), 'trains', len(stations), 'stations', 'old', sum('l' in t for t in trains), 'rows', used)
+route_calendars(list(stations), os.path.join(os.path.dirname(os.path.abspath(out)), 'days'))
