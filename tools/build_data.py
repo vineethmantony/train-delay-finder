@@ -30,6 +30,11 @@ def stat(v):                                   # v: (delay or None if cancelled)
 def weekdays(v):                               # per weekday the trip started (Monday first): trips, average delay
     w = [[z for _, z, d in v if d == i and z is not None] for i in range(7)]
     return [[len(q), round(sum(q)/len(q)) if q else 0] for q in w]
+STEPS = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120]
+def reach(v):                                  # trips counted (last 12 months if at least 30, else all), then how many were at most STEPS minutes late; cancelled trips never count as arrived
+    y = [z for d, z, _ in v if d >= P[1]]
+    y = y if len(y) >= 30 else [z for _, z, _ in v]
+    return [len(y)] + [sum(z is not None and z <= s for z in y) for s in STEPS]
 def runs_on(rs):                               # weekdays the train ran in the last 120 days as bits, Monday = 1; None if unclear
     days = {r[3].date() for r in rs if r[3] >= end-D.timedelta(days=120)}
     if len(days) < 20: return None
@@ -75,7 +80,8 @@ for nm in names:
                 if z is not None and 0 <= mi(d) < NM: mon[mi(d)].append(z)
             L.append([sid(k), *stops[k], *[stat([z for d, z, _ in hist[k] if d >= p]) for p in P],
                       [round(sum(v)/len(v)) if len(v) >= 3 else -1 for v in mon] if hist[k] else 0,
-                      weekdays(hist[k]) if cur and hist[k] else 0])
+                      weekdays(hist[k]) if cur and hist[k] else 0,
+                      reach(hist[k]) if cur and hist[k] else 0])
         bad = [[i, j] for (i, a), (j, b) in itertools.combinations(enumerate(order), 2) if not runs[a] & runs[b]]
         t = {'n': nm, 's': L}
         if cur and (m := runs_on(rs)) is not None and m != 127: t['d'] = m

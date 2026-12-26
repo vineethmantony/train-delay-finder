@@ -24,11 +24,19 @@ The numbers are a snapshot and do not update by themselves. You need Python and 
 March 2025 is nearly empty in that source. The included `data.js` has it rebuilt from raw files, but a fresh build will not.
 After a timetable change, update `NEW` in the script, `LAST` in `index.html` and the 13 December 2026 texts in `index.html`.
 
+## How the numbers are made
+
+- About 5.6 million stops of long-distance trains at about 100 larger stations, 1 July 2024 to 25 December 2026. March 2025 was rebuilt from raw files, December 2026 is patchy, and hours without delay updates are left out.
+- A train's history counts only while it kept the same number and ran within 45 minutes of its latest known time. Early arrivals count as 0 minutes. Cancelled trips are counted separately.
+- Weekdays on which a train runs come from the last four months. Trains with fewer than five trips are hidden when better-documented ones exist.
+- Chance of arriving in time: share of trips in the last 12 months (all trips if there are fewer than 30) that arrived by then. Cancelled trips count as not arrived. Tested on September to November 2026 with earlier data only: where 90 to 95% was shown, 93% arrived in time.
+- Calendar: past days are real averages per station. Future days are the weekday average with half of the usual month effect. In a 12-month test the weekday helped a little and the month only slightly.
+- Refund share: 25% from 60 minutes and 50% from 120 minutes, averaged over all trips. Exceptions such as storms and the 4 euro minimum are not included.
+
 ## Credits to keep
 
-- Deutsche Bahn Timetables API data, CC BY 4.0, collected by the deutsche-bahn-data project
-- Station figures 2015 to 2024: Bundestag document 21/2573
-- Typical ticket prices: vzbv price monitoring, June 2024 to April 2026 (constants `PRICE` and `ROUTE` in `index.html`)
-- National figures: Deutsche Bahn reports, compiled by rashedrana/deutsche-bahn-performance-analysis
+- Deutsche Bahn Timetables API data, CC BY 4.0, collected by [deutsche-bahn-data](https://github.com/piebro/deutsche-bahn-data) and its [fork](https://github.com/Statophobia/deutsche-bahn-data)
+- Station figures 2015 to 2024: [Bundestag document 21/2573](https://dserver.bundestag.de/btd/21/025/2102573.pdf)
+- National figures: Deutsche Bahn reports, compiled by [rashedrana](https://github.com/rashedrana/deutsche-bahn-performance-analysis)
 
 This is not an official Deutsche Bahn product.
