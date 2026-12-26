@@ -15,5 +15,5 @@ for _ in range(6):
       select '{m}',m,p,(d<=m)::int from j join p using(nm,s) where ap>='{m}' and ap<'{e}' and abs(j.md-p.md)<=45""")
 print('shown vs arrived in time', c.sql("""select case when p>=.95 then 95 when p>=.9 then 90 when p>=.8 then 80 when p>=.7 then 70 when p>=.5 then 50 else 0 end as at_least, count(*), round(100*avg(p),1), round(100*avg(hit),1) from res group by 1 order by 1""").fetchall())
 print('per month', c.sql("select mo::varchar, count(*), round(100*avg(p),1), round(100*avg(hit),1) from res group by 1 order by 1").fetchall())
-g = c.sql("select 100*avg(p)-100*avg(hit) from res where p>=.9 and p<.95").fetchone()[0]
+g = c.sql("select 100*avg(p)-100*avg(hit) from res where p>=.9 and p<.95").fetchall()[0][0]
 print('90 to 95% group off by', round(g, 1)); sys.exit(abs(g) > 5)
