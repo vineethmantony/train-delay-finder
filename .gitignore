@@ -1,0 +1,4 @@
+cache/
+in/
+big.parquet
+__pycache__/
