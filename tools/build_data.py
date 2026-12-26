@@ -1,5 +1,5 @@
 """Build data.js from monthly stop-level parquet files (DB Timetables API, CC BY 4.0)."""
-import os, duckdb, json, sys, itertools, collections
+import duckdb, json, sys, itertools, collections
 src, out, today = sys.argv[1], sys.argv[2], sys.argv[3]
 NEW = '2026-12-13'          # timetable change
 c = duckdb.connect()
@@ -82,9 +82,23 @@ for nm in names:
         if not cur: t['l'] = last.strftime('%Y-%m')
         if bad: t['x'] = bad
         trains.append(t)
-ids = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stations.json'), encoding='utf-8'))
+def calendar(names):
+    """Per station: average arrival delay for every day since DAY0 (one character each: '#' = 0 min, blank = too few trains),
+    average per weekday, and for all stations together a factor per calendar month."""
+    day0 = D.date(2024, 7, 1); n = (end.date()-day0).days
+    q = "from g where not skip and not x and ap is not null and ac is not null and ap >= '2024-07-01'"
+    v = "least(180, greatest(0, date_diff('minute', ap, ac)))"
+    rows = {s: [' ']*n for s in names}
+    for s, d, a in c.sql(f"select station, ap::date, avg({v}) {q} group by 1,2 having count(*) >= 5").fetchall():
+        if s in rows and 0 <= (d-day0).days < n: rows[s][(d-day0).days] = chr(35+min(56, round(a)))
+    wd = {s: [0]*7 for s in names}
+    for s, w, a in c.sql(f"select station, isodow(ap), avg({v}) {q} group by 1,2 having count(*) >= 30").fetchall():
+        if s in wd: wd[s][int(w)-1] = round(a, 1)
+    m = c.sql(f"select mo, avg(a) from (select month(ap) as mo, year(ap) as y, avg({v}) as a {q} group by 1,2) group by 1 order by 1").fetchall()
+    g = sum(a for _, a in m)/12
+    return {'days': [''.join(rows[s]) for s in names], 'week': [wd[s] for s in names], 'month': [round(a/g, 2) for _, a in m]}
 mm = c.sql("select min(t)::date, max(t)::date from g where t>='2024-07-01'").fetchall()[0]
 used = c.sql("select count(*) from g where not skip").fetchall()[0][0]
-data = {'from': str(mm[0]), 'to': str(mm[1]), 'rows': used, 'stations': list(stations), 'ids': [ids.get(s, '') for s in stations], 'trains': trains}
+data = {'from': str(mm[0]), 'to': str(mm[1]), 'rows': used, 'stations': list(stations), **calendar(list(stations)), 'trains': trains}
 open(out, 'w', encoding='utf-8').write('window.DATA='+json.dumps(data, ensure_ascii=False, separators=(',', ':'))+';\n')
 print(len(trains), 'trains', len(stations), 'stations', 'old', sum('l' in t for t in trains), 'rows', used)

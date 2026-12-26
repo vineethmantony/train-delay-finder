@@ -12,7 +12,7 @@ Upload everything in this folder to any static web host, such as your own web sp
 - `data.js`: delay statistics per train, July 2024 to 25 December 2026
 - `history.js`: yearly punctuality per station since 2015 and for Germany since 2010
 - `fonts/`: Barlow (SIL Open Font License)
-- `tools/build_data.py`: rebuilds `data.js` from newer records, using the station numbers in `tools/stations.json`
+- `tools/build_data.py`: rebuilds `data.js` from newer records
 
 ## Update the data
 
