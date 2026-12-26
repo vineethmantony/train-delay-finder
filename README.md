@@ -1,4 +1,4 @@
-# Train delay finder
+# Zugspätze
 
 A static website in German, live at https://vineethmantony.github.io/train-delay-finder/. No server code, accounts or tracking. Open `index.html` to use it on your computer.
 

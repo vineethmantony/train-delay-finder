@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wie pünktlich ist mein Zug?</title>
-<meta name="description" content="Wie unpünktlich direkte Fernzüge in Deutschland wirklich sind und ob sich der Sparpreis oder der Flexpreis lohnt.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zugspätze – Wie viel Verspätung hat dein Zug?</title>
+<meta name="description" content="Zugspätze zeigt, wie unpünktlich direkte Fernzüge in Deutschland wirklich sind und ob sich der Sparpreis oder der Flexpreis lohnt.">
 <style>
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
@@ -21,7 +21,7 @@ a{color:inherit}h1,h2,p{margin:0}h1,h2,#v{hyphens:auto}
 <style>
 header{background:var(--sign);color:#fff;padding:32px 0 28px}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700}
-header p{margin:8px 0 22px;max-width:60ch}
+header p{margin:8px 0 22px;max-width:60ch}header .brand{display:flex;align-items:center;gap:10px;margin:0 0 20px;font-size:26px;font-weight:700;line-height:1}.brand svg{width:44px;height:28px}
 form{display:grid;grid-template-columns:1fr 48px 1fr;gap:12px;align-items:end}
 label{display:block;font-weight:600;font-size:15px}
 input,select{display:block;width:100%;height:50px;margin-top:4px;padding:0 12px;font:500 18px Barlow,sans-serif;border:0;border-radius:4px;background:#fff;color:#10163a}
@@ -30,7 +30,7 @@ button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:4px;cursor:
 .opt{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.ck{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}.ck input{flex:none;width:22px;height:22px;margin:0;accent-color:#ff9a76}
 @media(max-width:600px){form{grid-template-columns:1fr 48px}#fl{grid-area:1/1}#tl{grid-area:2/1}#swap{grid-area:1/2}.opt{grid-template-columns:1fr}}
 </style>
-<header><div class="w"><h1>Wie viel Verspätung hat dein Zug?</h1><p>Direkte Fernzüge in Deutschland und wie spät sie bisher wirklich angekommen sind.</p>
+<header><div class="w"><p class="brand"><svg viewBox="0 0 44 28" aria-hidden="true"><path d="M1 27 16 5l7 10 5-7 15 19z" fill="#fff"/><path d="m16 5-5.5 8 3.5 2 2.500-2 3 2 1.500-3.500z" fill="#ff9a76"/></svg>Zugspätze</p><h1>Wie viel Verspätung hat dein Zug?</h1><p>Direkte Fernzüge in Deutschland und wie spät sie bisher wirklich angekommen sind.</p>
 <form id="f" autocomplete="off"><label id="fl">Von<input id="from" list="st"></label><button id="swap" type="button" aria-label="Start und Ziel tauschen">⇄</button><label id="tl">Nach<input id="to" list="st"></label>
 <div class="opt"><label>Zeitraum<select id="per"><option value="0">Alle Daten seit Juli 2024</option><option value="1">Letzte 12 Monate</option><option value="2">Letzte 90 Tage</option></select></label><label>Sortieren nach<select id="sort"><option value="dep">Abfahrtszeit</option><option value="low">Geringste Verspätung zuerst</option><option value="refund">Höchste Entschädigung zuerst</option><option value="flex">Am häufigsten 20+ Min. zu spät zuerst</option></select></label><label class="ck"><input id="old" type="checkbox">Auch Züge zeigen, die seit dem Fahrplanwechsel am 13. Dezember 2026 nicht mehr erfasst wurden</label></div></form><datalist id="st"></datalist></div></header>
 <style>
