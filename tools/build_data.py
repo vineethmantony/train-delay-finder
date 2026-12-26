@@ -14,7 +14,14 @@ c.sql(f"""create table s as select station, train_name as nm, coalesce(final_des
 c.sql("""create table bad as select t::date as d0, hour(t) as h0 from s group by 1,2
   having count(*)>=25 and avg((d=0)::int)>=0.6""")
 tot = c.sql("select count(*) from s").fetchall()[0][0]
-c.sql("""create table g as select s.*, bad.d0 is not null as skip from s left join bad on t::date=d0 and hour(t)=h0 where st is not null order by nm""")
+# The source stores "0 min late" when no live report was collected. A stop only counts if the source checked
+# the live feed within 9 hours after it (tools/checks.csv: date, hour, stations checked).
+checks = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'checks.csv')
+c.sql(f"create table k as select d::date::timestamp+to_hours(h) as at from read_csv('{checks}') where n>=40 order by 1")
+# trips with four or more stops, all exactly on time to the minute, are missing reports too
+c.sql("""create table zero as select rid from (select rid, x, d, ap, ac from s) group by 1 having count(*)>=4 and not bool_or(x) and bool_and(d=0 and (ac is null or ac=ap))""")
+c.sql("""create table g as select s.*, bad.d0 is not null or z.rid is not null or k.at is null or date_diff('minute',s.t,k.at)>=540 as skip
+  from s asof left join k on s.t<k.at left join bad on s.t::date=d0 and hour(s.t)=h0 left join zero z on z.rid=s.rid where s.st is not null order by nm""")
 
 import datetime as D
 print('rows', tot, 'skipped', c.sql("select count(*) from g where skip").fetchall()[0][0])
