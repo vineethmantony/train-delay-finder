@@ -10,7 +10,13 @@ c.sql(f"""create table g as select distinct on (id) station, train_type||' '||tr
   ap is not null and ac is null and not ax as skip
   from read_parquet('{src}') where coalesce(ap,dp) < '{today}' order by id, ac is null""")
 c.sql("delete from g where st is null")
-c.sql("create or replace table g as select * from g order by nm")
+# Finished months store the planned time when a report is missing. Hours full of exact zeros and trips
+# with four or more stops that are all exact zeros are such gaps, not punctual trains.
+c.sql("""create table bad as select t::date as d0, hour(t) as h0 from g where ap is not null and not x and not skip group by 1,2
+  having (count(*)>=25 and avg((ac=ap)::int)>=0.6) or (count(*)>=50 and avg((ac=ap)::int)>=0.45)""")
+c.sql("create table zero as select rid from g where ap is not null group by 1 having count(*)>=4 and not bool_or(x) and coalesce(bool_and(ac=ap),false)")
+c.sql("""create or replace table g as select g.* replace (skip or (ap is not null and not x and ac=ap and (b.d0 is not null or z.rid is not null)) as skip)
+  from g left join bad b on t::date=b.d0 and hour(t)=b.h0 left join zero z on z.rid=g.rid order by nm""")
 tot = c.sql("select count(*) from g").fetchall()[0][0]
 
 import datetime as D

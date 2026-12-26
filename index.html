@@ -97,7 +97,7 @@ footer .w{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px}footer h2{fon
 @media(max-width:700px){footer .w{grid-template-columns:1fr}}
 </style>
 <footer><div class="w"><p data-h="f1"><b>Entschädigung:</b> Ab 60 Minuten Verspätung am Ziel gibt es 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Angezeigt ist der Schnitt über alle Fahrten.</p><p><b data-t="fd">Daten:</b> Deutsche Bahn (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, <span data-t="fa">aufbereitet</span>) <span data-t="fv">über</span> <a href="https://github.com/piebro/deutsche-bahn-data">deutsche-bahn-data</a>, <span id="span"></span>. <span data-t="fn">Keine Live-Auskunft, Angaben ohne Gewähr.</span> <a href="https://github.com/vineethmantony/zugspaetze#how-the-numbers-are-made" data-t="fm">Quellen und Methode</a></p><p class="by">© 2026 Vineeth Antony<br><small data-t="indep">Unabhängiges Projekt, kein Angebot der Deutschen Bahn.</small></p></div></footer>
-<script src="lang.js?v=909e8a94"></script><script src="data.js?v=ed4766d9"></script><script src="history.js?v=f9f9b619"></script>
+<script src="lang.js?v=394f7f9b"></script><script src="data.js?v=7c2bc0e1"></script><script src="history.js?v=c4af3375"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nice=s=>s.replace(/\s*(\([^)]*\))\s*/g,' $1 ').trim(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z]/g,'');
@@ -143,7 +143,7 @@ const mf=m=>1+.5*(D.month[m]-1),mean=l=>{let n=0,x=0;for(const[k,a]of l||[]){n+=
 function estimate(R,d){for(const t of R){t.exp=t.avg;if(!d)continue;const same=R.filter(x=>x.wk),w=startDay(t,d),all=mean(same.flatMap(x=>x.wk)),day1=mean(same.map(x=>x.wk[w])),f=all[1]>=1&&day1[0]>=15?day1[1]/all[1]:1;
  const[n,a]=mean(t.wk);let g=f;if(a>=1&&t.wk[w])g=(t.wk[w][0]*t.wk[w][1]/a+30*f)/(t.wk[w][0]+30);t.exp=t.avg*g*mf(d.getMonth())}}
 // calendar of the chosen connection; day 0 = 1 July 2024. Daily values are loaded per destination.
-let view=null,trip=null;const D0=Date.UTC(2024,6,1),DAYS=908,VER='6586463a',asked={};
+let view=null,trip=null;const D0=Date.UTC(2024,6,1),DAYS=908,VER='428c3c74',asked={};
 const load=b=>{if(window.CAL?.[b]||asked[b])return;asked[b]=1;const e=document.createElement('script');e.src=`days/${b}.js?v=${VER}`;e.onload=()=>{if(trip?.b===b)calendar()};e.onerror=()=>delete asked[b];document.head.append(e)};
 const value=(y,m,q)=>{const k=Math.round((Date.UTC(y,m,q)-D0)/864e5);if(k<0)return null;if(k<DAYS){const c=window.CAL?.[trip.b]?.[trip.a]?.charCodeAt(k);return c>32?[c-35,0]:null}
  const w=(new Date(y,m,q).getDay()+6)%7,all=mean(trip.wk.flat()),d=mean(trip.wk.map(x=>x[w]));return all[0]>=30?[Math.round((d[0]*d[1]+30*all[1])/(d[0]+30)*mf(m)),1]:null};
@@ -166,7 +166,7 @@ const STEPS=[0,5,10,15,20,30,45,60,90,120];
 const chance=(t,m)=>{const[n,...c]=t.rc;let i=STEPS.findIndex(x=>x>=m);if(i<0)i=9;if(!i||STEPS[i]<=m)return c[i]/n;return(c[i-1]+(c[i]-c[i-1])*(m-STEPS[i-1])/(STEPS[i]-STEPS[i-1]))/n};
 function must(R){const v=$('by').value;$('must').hidden=!R.some(t=>t.rc);if($('must').hidden)return;
  if(!/^\d\d:\d\d$/.test(v)){$('ans').innerHTML=`<p>${T.needTime}</p>`;return}
- const by=+v.slice(0,2)*60+ +v.slice(3),want=+$('sure').value/100,Q=R.filter(t=>t.rc&&t.rc[0]>=20&&t.arr-t.dur===t.dep+t.off*1440&&Math.floor(t.arr/1440)===t.off).map(t=>({...t,gap:by-t.arr%1440})).filter(t=>t.gap>=0).map(t=>({...t,p:chance(t,t.gap)})).sort((x,y)=>y.dep-x.dep);
+ const by=+v.slice(0,2)*60+ +v.slice(3),want=+$('sure').value/100-.005,Q=R.filter(t=>t.rc&&t.rc[0]>=20&&t.arr-t.dur===t.dep+t.off*1440&&Math.floor(t.arr/1440)===t.off).map(t=>({...t,gap:by-t.arr%1440})).filter(t=>t.gap>=0).map(t=>({...t,p:chance(t,t.gap)})).sort((x,y)=>y.dep-x.dep);
  if(!Q.length){$('ans').innerHTML=`<div><p id="v">${T.none}</p><p>${T.noneP(v)}</p></div>`;return}
  const ok=Q.find(t=>t.p>=want),c=ok||[...Q].sort((x,y)=>y.p-x.p)[0],k=Q.indexOf(c),show=Q.slice(Math.max(0,Math.min(k-3,Q.length-5)),Math.max(5,k+2)),n=c.rc[0],hit=Math.round(c.p*n),next=Q[k-1];
  const row=t=>`<div class="${t===c?'pick':''}"><b>${hm(t.dep)} – ${hm(t.arr)}</b><u><i style="width:${t.p*100}%"></i></u><strong>${pc(t.p)}</strong><span class="nt">${esc(t.n)}, ${T.gap(t.gap)}</span></div>`;

@@ -2,3 +2,4 @@ cache/
 in/
 big.parquet
 __pycache__/
+run.log

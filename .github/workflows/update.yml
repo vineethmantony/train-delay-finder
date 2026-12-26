@@ -1,0 +1,55 @@
+name: Update data
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [data-test]
+permissions:
+  contents: write
+  pages: write
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: stops-${{ github.run_id }}
+          restore-keys: stops-
+      - run: pip install -q duckdb pyarrow playwright && playwright install --with-deps chromium > /dev/null
+      - name: Load, build, check
+        run: |
+          set -eo pipefail
+          T=$(date -u +%F)
+          {
+            python tools/fetch.py cache
+            rm -rf in && mkdir in && cp cache/month-*.parquet cache/current.parquet in/
+            rm -rf days
+            python tools/build_data.py 'in/*.parquet' data.js "$T"
+            python tools/accuracy.py 'in/*.parquet' "$T"
+            python tools/publish_check.py "$T"
+            python tools/page_test.py
+          } 2>&1 | tee run.log
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tail -n 25 run.log > tools/last_run.txt
+          git add -A data.js days history.js index.html tools/last_run.txt
+          git diff --cached --quiet && exit 0
+          git commit -qm "Data until $(date -u -d yesterday +%F)"
+          git push
+          if [ "$GITHUB_REF_NAME" = main ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; fi
+      - name: Keep the log of a failed test
+        if: failure() && github.ref_name != 'main'
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -- . ; cp run.log tools/last_run.txt; git add tools/last_run.txt; git commit -qm "Failed test log [skip ci]"; git push
