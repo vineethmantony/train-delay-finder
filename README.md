@@ -19,7 +19,7 @@ Upload everything in this folder to any static web host, such as your own web sp
 The numbers are a snapshot and do not update by themselves. You need Python and `pip install duckdb`.
 
 1. Download the monthly `data-YYYY-MM.parquet` files from the `monthly_data_releases` folder of https://github.com/Statophobia/deutsche-bahn-data
-2. Run `python tools/build_data.py "path/to/files/*.parquet" data.js 2027-02-01`. The date is the first day to leave out.
+2. Run `python tools/build_data.py "path/to/files/*.parquet" data.js 2027-02-01`. The date is the first day to leave out. Then change the `?v=` value after `data.js` near the end of `index.html`, so browsers load the new file.
 
 March 2025 is nearly empty in that source. The included `data.js` has it rebuilt from raw files, but a fresh build will not.
 After a timetable change, update `NEW` in the script, `LAST` in `index.html` and the 13 December 2026 texts in `index.html`.
