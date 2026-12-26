@@ -1,7 +1,7 @@
 // All texts of the page. Every language needs the same keys. Functions get numbers and names that are already formatted.
 {const le=n=>/^[AEIOU]/.test(n)?'l’'+n:'le '+n; // French article
 window.TEXT={
-de:{loc:'de-DE',comma:',',pct:'\u00a0%',
+de:{loc:'de-DE',cDirect:'Direkt erreichbar',cOther:'Weitere Bahnhöfe',cNone:'Kein Bahnhof gefunden. Daten gibt es nur für größere Bahnhöfe.',cAll:'Alle Bahnhöfe',comma:',',pct:'\u00a0%',
 title:'Zugspätze – dein ehrlicher Bahn-Navigator',tag:'Dein ehrlicher Bahn-Navigator',lang:'Sprache',
 from:'Von',to:'Nach',swap:'Start und Ziel tauschen',date:'Reisetag',go:'Zug finden',
 mustH:'Wann musst du losfahren?',mustP:'Der späteste Zug, mit dem du rechtzeitig ankommst. Ausfälle sind eingerechnet.',by:'Am Bahnhof sein um',sure:'Wie sicher soll es sein?',s80:'Ziemlich sicher (80 %)',s90:'Sicher (90 %)',s95:'Sehr sicher (95 %)',
@@ -26,7 +26,7 @@ dayNone:d=>`Keiner dieser Züge fuhr bisher regelmäßig ${d.toLowerCase()}s.`,d
 bar:(n,w)=>`Von ${n} Fahrten: ${w[0]} mit weniger als 6 Minuten Verspätung, ${w[1]} mit 6 bis 19, ${w[2]} mit 20 bis 59, ${w[3]} mit 60 oder mehr`,expd:'erwartet',avg:'im Schnitt',
 trips:(n,a,few,x,old)=>`${n} Fahrten erfasst, im Schnitt ${a} Min.${few?', zu wenige für ein klares Bild':''}${x?`, dazu ${x} ausgefallen`:''}${old?'. Zuletzt erfasst: '+old:''}`,l20:'20+ Min. zu spät:',l60:'60+ Min. zu spät:',ref:'Entschädigung im Schnitt:'},
 
-en:{loc:'en-GB',comma:'.',pct:'%',
+en:{loc:'en-GB',cDirect:'Direct trains',cOther:'Other stations',cNone:'No station found. There is only data for larger stations.',cAll:'All stations',comma:'.',pct:'%',
 title:'Zugspätze – your honest rail navigator',tag:'Your honest rail navigator',lang:'Language',
 from:'From',to:'To',swap:'Swap start and destination',date:'Travel date',go:'Find a train',
 mustH:'When do you need to leave?',mustP:'The latest train that gets you there on time. Cancellations are included.',by:'Be at the station by',sure:'How sure do you want to be?',s80:'Fairly sure (80%)',s90:'Sure (90%)',s95:'Very sure (95%)',
@@ -51,7 +51,7 @@ dayNone:d=>`None of these trains has regularly run on ${d}s.`,dayHid:(n,d)=>`${n
 bar:(n,w)=>`Of ${n} trips: ${w[0]} less than 6 minutes late, ${w[1]} 6 to 19, ${w[2]} 20 to 59, ${w[3]} 60 or more`,expd:'expected',avg:'on average',
 trips:(n,a,few,x,old)=>`${n} trips recorded, ${a} min on average${few?', too few for a clear picture':''}${x?`, plus ${x} cancelled`:''}${old?'. Last recorded: '+old:''}`,l20:'20+ min late:',l60:'60+ min late:',ref:'Average compensation:'},
 
-fr:{loc:'fr-FR',comma:',',pct:'\u00a0%',
+fr:{loc:'fr-FR',cDirect:'Trains directs',cOther:'Autres gares',cNone:'Aucune gare trouvée. Seules les grandes gares ont des données.',cAll:'Toutes les gares',comma:',',pct:'\u00a0%',
 title:'Zugspätze – ton navigateur ferroviaire honnête',tag:'Ton navigateur ferroviaire honnête',lang:'Langue',
 from:'De',to:'À',swap:'Inverser le départ et la destination',date:'Date du voyage',go:'Trouver un train',
 mustH:'Quand dois-tu partir\u00a0?',mustP:'Le dernier train qui te fait arriver à l’heure. Les suppressions sont prises en compte.',by:'Être à la gare à',sure:'Avec quelle certitude\u00a0?',s80:'Assez sûr (80\u00a0%)',s90:'Sûr (90\u00a0%)',s95:'Très sûr (95\u00a0%)',

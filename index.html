@@ -21,6 +21,9 @@ a{color:inherit}h1,h2,p{margin:0}h1,h2,#v{hyphens:auto}
 <style>
 header{background:var(--sign);color:#fff;padding:22px 0 26px}
 .brand{display:flex;align-items:center;gap:14px;margin-bottom:20px}.brand svg{flex:none;width:66px;height:42px}.brand .lang svg{width:27px;height:18px}.brand p{font-size:17px;line-height:1.3}
+.cb{position:relative}.cb::after{content:"";position:absolute;right:16px;bottom:19px;border:6px solid transparent;border-top-color:#5a6270;margin-bottom:-6px;pointer-events:none}.cb input{padding-right:38px;text-overflow:ellipsis}
+.cb ul{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:6;margin:0;padding:6px;list-style:none;max-height:min(380px,55vh);overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#282d37;border-radius:6px;box-shadow:0 6px 24px rgb(0 0 0/.3)}
+.cb li{padding:11px 12px;border-radius:4px;font-size:17px;line-height:1.3}.cb [role=option]{cursor:pointer}.cb [role=option]:hover{background:#f0f3f5}.cb .act{background:#282d37!important;color:#fff}.cb .hd2{padding:10px 12px 4px;font-size:14px;font-weight:600;color:#5a6270}
 .lang{flex:none;position:relative;margin-left:auto;align-self:flex-start}.lang svg{width:27px;height:18px;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgb(0 0 0/.15)}.lang button{display:flex;align-items:center;gap:9px}
 #lb{background:none;color:#fff;border:1px solid rgb(255 255 255/.7);padding:0 12px}#lb::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-top:5px}
 #lm{position:absolute;right:0;top:calc(100% + 6px);z-index:5;margin:0;padding:6px;list-style:none;background:#fff;border-radius:6px;box-shadow:0 6px 24px rgb(0 0 0/.3)}#lm button{width:100%;min-width:150px;border:0;background:none;color:#282d37;padding:0 12px;white-space:nowrap}#lm button:hover,#lm [aria-current]{background:#f0f3f5}#lm :focus-visible{outline-color:#282d37}
@@ -34,8 +37,8 @@ button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:4px;cursor:
 @media(max-width:940px){form{grid-template-columns:1fr 48px 1fr}#da{grid-column:1/3}}@media(max-width:600px){.brand{gap:10px}.brand svg{width:52px;height:33px}.brand .lang svg{width:27px;height:18px}#lb i{display:none}.brand p{font-size:15px;line-height:1.2}h1{font-size:28px}form{grid-template-columns:1fr 48px}#fl{grid-area:1/1}#tl{grid-area:2/1/3/3}#swap{grid-area:1/2}#da,#go{grid-column:1/-1}#flt{grid-template-columns:1fr 1fr}}
 </style>
 <header><div class="w"><div class="brand"><svg viewBox="0 0 44 28" aria-hidden="true"><path d="M1 27 16 5l7 10 5-7 15 19z" fill="#fff"/><path d="m16 5-5.5 8 3.5 2 2.500-2 3 2 1.500-3.500z" fill="#282d37"/></svg><div><h1>Zugspätze</h1><p data-t="tag">Dein ehrlicher Bahn-Navigator</p></div><div class="lang" id="lang"><button type="button" id="lb" aria-expanded="false" aria-controls="lm"></button><ul id="lm" hidden><li><button type="button" data-l="de" lang="de"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#000"/><path d="M0 6.670h30v13.330H0z" fill="#d00"/><path d="M0 13.330h30V20H0z" fill="#ffce00"/></svg>Deutsch</button></li><li><button type="button" data-l="en" lang="en"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0 0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0 0 20" stroke="#c8102e" stroke-width="1.600"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6.600"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="4"/></svg>English</button></li><li><button type="button" data-l="fr" lang="fr"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><path d="M0 0h10v20H0z" fill="#002654"/><path d="M20 0h10v20H20z" fill="#ce1126"/></svg>Français</button></li></ul></div></div>
-<form id="f" autocomplete="off"><label id="fl"><span data-t="from">Von</span><input id="from" list="st"></label><button id="swap" type="button" data-a="swap" aria-label="Start und Ziel tauschen">⇄</button><label id="tl"><span data-t="to">Nach</span><input id="to" list="st"></label>
-<label id="da"><span id="dl">Reisetag</span><input id="date" type="date"></label><button id="go" type="submit" data-t="go">Zug finden</button></form><datalist id="st"></datalist></div></header>
+<form id="f" autocomplete="off"><div class="cb" id="fl"><label for="from" data-t="from">Von</label><input id="from" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-l" spellcheck="false"><ul id="from-l" role="listbox" hidden></ul></div><button id="swap" type="button" data-a="swap" aria-label="Start und Ziel tauschen">⇄</button><div class="cb" id="tl"><label for="to" data-t="to">Nach</label><input id="to" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="to-l" spellcheck="false"><ul id="to-l" role="listbox" hidden></ul></div>
+<label id="da"><span id="dl">Reisetag</span><input id="date" type="date"></label><button id="go" type="submit" data-t="go">Zug finden</button></form></div></header>
 <style>
 #sum{padding:26px 0 8px;font-size:21px;line-height:1.4;max-width:62ch}#sum b{font-weight:700}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--dim);padding-bottom:12px}
@@ -94,7 +97,7 @@ footer .w{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px}footer h2{fon
 @media(max-width:700px){footer .w{grid-template-columns:1fr}}
 </style>
 <footer><div class="w"><p data-h="f1"><b>Entschädigung:</b> Ab 60 Minuten Verspätung am Ziel gibt es 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Angezeigt ist der Schnitt über alle Fahrten.</p><p><b data-t="fd">Daten:</b> Deutsche Bahn (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, <span data-t="fa">aufbereitet</span>) <span data-t="fv">über</span> <a href="https://github.com/piebro/deutsche-bahn-data">deutsche-bahn-data</a>, <span id="span"></span>. <span data-t="fn">Keine Live-Auskunft, Angaben ohne Gewähr.</span> <a href="https://github.com/vineethmantony/zugspaetze#how-the-numbers-are-made" data-t="fm">Quellen und Methode</a></p><p class="by">© 2026 Vineeth Antony<br><small data-t="indep">Unabhängiges Projekt, kein Angebot der Deutschen Bahn.</small></p></div></footer>
-<script src="lang.js?v=c079f94c"></script><script src="data.js?v=61f83d42"></script><script src="history.js?v=b91213c9"></script>
+<script src="lang.js?v=f6d7d432"></script><script src="data.js?v=61f83d42"></script><script src="history.js?v=b91213c9"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nice=s=>s.replace(/\s*(\([^)]*\))\s*/g,' $1 ').trim(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z]/g,'');
@@ -201,7 +204,24 @@ $('lang').addEventListener('keydown',e=>{if(e.key==='Escape'){menu(0);$('lb').fo
 $('date').min=iso(plus(0));$('date').max=LAST;if(!day())$('date').value=iso(plus(1));
 $('f').addEventListener('input',()=>setTimeout(go));for(const i of['g','flt'])$(i).addEventListener('input',go);
 $('f').addEventListener('submit',e=>{e.preventDefault();go();document.activeElement?.blur();const t=['must','cal','sum'].map($).find(x=>!x.hidden);t?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
-for(const i of['from','to'])$(i).addEventListener('focus',e=>e.target.select());
+// station picker: everything on click, filtered while typing; destinations with a direct train come first
+const live=()=>{if(!D.live){const c=new Set;for(const t of D.trains)if(!t.l)for(const x of t.s)c.add(x[0]);D.live=[...c].sort((a,b)=>nice(D.stations[a]).localeCompare(nice(D.stations[b]),'de'))}return D.live};
+const direct=a=>{const c=new Set;for(const t of D.trains){if(t.l)continue;const i=t.s.findIndex(x=>x[0]===a);if(i<0||t.s[i][2]==null)continue;for(let j=i+1;j<t.s.length;j++)if(t.s[j][1]>t.s[i][2]&&!t.x?.some(x=>x[0]===i&&x[1]===j))c.add(t.s[j][0])}return c};
+for(const id of['from','to']){const I=$(id),L=$(id+'-l');let act=-1;
+ const opts=()=>[...L.querySelectorAll('[role=option]')];
+ const close=()=>{L.hidden=true;act=-1;I.setAttribute('aria-expanded','false');I.removeAttribute('aria-activedescendant')};
+ const mark=k=>{const O=opts();if(!O.length)return;act=(k+O.length)%O.length;O.forEach((o,i)=>{o.classList.toggle('act',i===act);o.setAttribute('aria-selected',i===act)});I.setAttribute('aria-activedescendant',O[act].id);O[act].scrollIntoView({block:'nearest'})};
+ const show=q=>{if(!D)return;const n=norm(q),also=Object.keys(alias).filter(k=>n.length>1&&k.startsWith(n)).map(k=>D.stations.indexOf(alias[k])),me=id==='to'?find($('from').value):-1;
+  const rank=i=>!n?0:D.norm[i].startsWith(n)||also.includes(i)?0:n.length>1&&D.norm[i].includes(n)?1:9,all=live().filter(i=>i!==me&&rank(i)<9).sort((a,b)=>rank(a)-rank(b)),go1=me>=0?direct(me):null;
+  let k=0;const li=i=>`<li role="option" aria-selected="false" id="${id}-${k++}" data-s="${i}">${esc(nice(D.stations[i]))}</li>`,hd=x=>`<li class="hd2" role="presentation">${x}</li>`;
+  const A=go1?all.filter(i=>go1.has(i)):all,B=go1?all.filter(i=>!go1.has(i)):[];
+  L.innerHTML=!all.length?hd(T.cNone):go1?(A.length?hd(T.cDirect)+A.map(li).join(''):'')+(B.length?hd(T.cOther)+B.map(li).join(''):''):hd(T.cAll)+A.map(li).join('');
+  L.hidden=false;act=-1;I.setAttribute('aria-expanded','true');I.removeAttribute('aria-activedescendant');L.scrollTop=0};
+ const take=o=>{I.value=nice(D.stations[o.dataset.s]);close();I.dispatchEvent(new Event('input',{bubbles:true}));close()};
+ I.addEventListener('focus',()=>{I.select();show('')});I.addEventListener('click',()=>{if(L.hidden)show('')});
+ I.addEventListener('input',e=>{if(e.isTrusted)show(I.value)});I.addEventListener('blur',close);
+ I.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(L.hidden)show('');mark(e.key==='ArrowDown'?act+1:act<0?-1:act-1)}else if(e.key==='Enter'&&!L.hidden&&act>=0){e.preventDefault();take(opts()[act])}else if(e.key==='Escape'&&!L.hidden){e.preventDefault();close()}});
+ L.addEventListener('mousedown',e=>e.preventDefault());L.addEventListener('click',e=>{const o=e.target.closest('[role=option]');if(o)take(o)})}
 const move=n=>{const d=new Date(view[0],view[1]+n,1);view=[d.getFullYear(),d.getMonth()];calendar()};
 $('mp').onclick=()=>move(-1);$('mn').onclick=()=>move(1);
 $('gr').onclick=e=>{const k=e.target.closest('button')?.dataset.q;if(!k)return;$('cd').dataset.k=k;if(k>=iso(plus(0))&&k<=LAST){$('date').value=k;go();$('gr').querySelector(`[data-q="${k}"]`)?.focus({preventScroll:true})}tell(k)};
@@ -210,5 +230,5 @@ for(const i of['from','to'])$(i).addEventListener('input',()=>delete $('cd').dat
 $('swap').onclick=()=>{const x=$('from').value;$('from').value=$('to').value;$('to').value=x;go()};
 $('hubs').onclick=e=>{const h=e.target.dataset?.h;if(h){$('to').value=nice(D.stations[h]);go()}};
 H=window.HISTORY;
-Promise.resolve(window.DATA).then(d=>{if(!d)throw 0;D=d;D.norm=d.stations.map(norm);$('st').innerHTML=d.stations.map(nice).sort((a,b)=>a.localeCompare(b,'de')).map(s=>`<option value="${esc(s)}">`).join('');setLang(lang)}).catch(()=>{$('sum').textContent=T.failed});
+Promise.resolve(window.DATA).then(d=>{if(!d)throw 0;D=d;D.norm=d.stations.map(norm);setLang(lang)}).catch(()=>{$('sum').textContent=T.failed});
 }</script></body></html>
