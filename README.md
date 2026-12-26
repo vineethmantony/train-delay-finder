@@ -12,7 +12,7 @@ Upload everything in this folder to any static web host, such as your own web sp
 - `data.js`: delay statistics per train, July 2024 to 25 December 2026
 - `history.js`: yearly punctuality per station since 2015 and for Germany since 2010
 - `fonts/`: Barlow (SIL Open Font License)
-- `tools/build_data.py`: rebuilds `data.js` from newer records
+- `tools/build_data.py`: rebuilds `data.js` from newer records, using the station numbers in `tools/stations.json`
 
 ## Update the data
 
@@ -22,7 +22,7 @@ The numbers are a snapshot and do not update by themselves. You need Python and 
 2. Run `python tools/build_data.py "path/to/files/*.parquet" data.js 2027-02-01`. The date is the first day to leave out.
 
 March 2025 is nearly empty in that source. The included `data.js` has it rebuilt from raw files, but a fresh build will not.
-After a timetable change, update `NEW` in the script and the 13 December 2026 texts in `index.html`.
+After a timetable change, update `NEW` in the script, `LAST` in `index.html` and the 13 December 2026 texts in `index.html`.
 
 ## Credits to keep
 

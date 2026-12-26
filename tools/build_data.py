@@ -1,5 +1,5 @@
 """Build data.js from monthly stop-level parquet files (DB Timetables API, CC BY 4.0)."""
-import duckdb, json, sys, itertools, collections
+import os, duckdb, json, sys, itertools, collections
 src, out, today = sys.argv[1], sys.argv[2], sys.argv[3]
 NEW = '2026-12-13'          # timetable change
 c = duckdb.connect()
@@ -27,6 +27,14 @@ mins = lambda x, m0: int((x-m0).total_seconds()//60)
 def stat(v):                                   # v: (delay or None if cancelled)
     q = [z for z in v if z is not None]
     return [round(sum(q)/len(q),1) if q else 0]+[sum(lo<=z<hi for z in q) for lo,hi in ((0,6),(6,20),(20,60),(60,120),(120,1e9))]+[len(v)-len(q)]
+def weekdays(v):                               # per weekday the trip started (Monday first): trips, average delay
+    w = [[z for _, z, d in v if d == i and z is not None] for i in range(7)]
+    return [[len(q), round(sum(q)/len(q)) if q else 0] for q in w]
+def runs_on(rs):                               # weekdays the train ran in the last 120 days as bits, Monday = 1; None if unclear
+    days = {r[3].date() for r in rs if r[3] >= end-D.timedelta(days=120)}
+    if len(days) < 20: return None
+    k = [sum(d.weekday() == i for d in days) for i in range(7)]
+    return sum(1 << i for i in range(7) if k[i] >= .2*max(k))
 names = [r[0] for r in c.sql("select distinct nm from g order by 1").fetchall()]
 for nm in names:
     rs = c.execute("select nm,strftime(st,'%H%M')||dest,rid,st,station,ap,dp,ac,x,skip from g where nm=? order by st,t",[nm]).fetchall()
@@ -57,23 +65,26 @@ for nm in names:
             if r[9] or not r[5] or stops[k][0] is None: continue
             # same number at a very different time is a different train: ignore
             if abs(mins(r[5], r[3].replace(hour=0, minute=0))-stops[k][0]) > 45: continue
-            if r[8]: hist[k].append((r[5], None))
-            elif r[7]: hist[k].append((r[5], max(0, mins(r[7], r[5]))))
+            if r[8]: hist[k].append((r[5], None, r[3].weekday()))
+            elif r[7]: hist[k].append((r[5], max(0, mins(r[7], r[5])), r[3].weekday()))
         if max(len(v) for v in hist.values()) < 5: continue
         L = []
         for k in order:
             mon = [[] for _ in range(NM)]
-            for d, z in hist[k]:
+            for d, z, _ in hist[k]:
                 if z is not None and 0 <= mi(d) < NM: mon[mi(d)].append(z)
-            L.append([sid(k), *stops[k], *[stat([z for d, z in hist[k] if d >= p]) for p in P],
-                      [round(sum(v)/len(v)) if len(v) >= 3 else -1 for v in mon] if hist[k] else 0])
+            L.append([sid(k), *stops[k], *[stat([z for d, z, _ in hist[k] if d >= p]) for p in P],
+                      [round(sum(v)/len(v)) if len(v) >= 3 else -1 for v in mon] if hist[k] else 0,
+                      weekdays(hist[k]) if cur and hist[k] else 0])
         bad = [[i, j] for (i, a), (j, b) in itertools.combinations(enumerate(order), 2) if not runs[a] & runs[b]]
         t = {'n': nm, 's': L}
+        if cur and (m := runs_on(rs)) is not None and m != 127: t['d'] = m
         if not cur: t['l'] = last.strftime('%Y-%m')
         if bad: t['x'] = bad
         trains.append(t)
+ids = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stations.json'), encoding='utf-8'))
 mm = c.sql("select min(t)::date, max(t)::date from g where t>='2024-07-01'").fetchall()[0]
 used = c.sql("select count(*) from g where not skip").fetchall()[0][0]
-data = {'from': str(mm[0]), 'to': str(mm[1]), 'rows': used, 'stations': list(stations), 'trains': trains}
+data = {'from': str(mm[0]), 'to': str(mm[1]), 'rows': used, 'stations': list(stations), 'ids': [ids.get(s, '') for s in stations], 'trains': trains}
 open(out, 'w', encoding='utf-8').write('window.DATA='+json.dumps(data, ensure_ascii=False, separators=(',', ':'))+';\n')
 print(len(trains), 'trains', len(stations), 'stations', 'old', sum('l' in t for t in trains), 'rows', used)
