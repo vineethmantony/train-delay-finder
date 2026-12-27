@@ -1,5 +1,6 @@
 2026-12-27_hour_07_08_09_10_11_12 38150 answers 3125 plan 4356 changes
-since 2026-12-01 191712 stops, reported 166610
+2026-12-27_hour_13 10900 answers 567 plan 5044 changes
+since 2026-12-01 192246 stops, reported 167153
 rows 7194230 skipped 16068
 2438 trains 321 stations old 1425 rows 7178162
 23635 direct connections with daily values
