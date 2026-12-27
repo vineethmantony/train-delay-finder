@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 url = 'file://'+os.path.abspath('index.html'); bad = []
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for l in ('de','en','fr'):
+    for l in ('de','en'):
         for w in (1100, 360):
             g = b.new_page(viewport={'width': w, 'height': 800}); g.on('pageerror', lambda e: bad.append(f'{l}: {e}'))
             g.goto(f'{url}?lang={l}'); g.wait_for_timeout(1500)

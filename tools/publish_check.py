@@ -17,7 +17,7 @@ h = open('index.html', encoding='utf-8').read()
 def put(rx, to):
     global h
     h, n = re.subn(rx, to, h); assert n == 1, rx
-for f in ('data.js','history.js','lang.js'): put(re.escape(f)+r'\?v=\w+', f'{f}?v={sha(f)}')
+for f in ('data.js','old.js','history.js','lang.js'): put(re.escape(f)+r'\?v=\w+', f'{f}?v={sha(f)}')
 put(r"VER='\w+'", "VER='"+sha(*sorted(glob.glob('days/*.js')))+"'")
 put(r'DAYS=\d+', f'DAYS={(today-D.date(2024,7,1)).days}')
 open('index.html', 'w', encoding='utf-8').write(h)

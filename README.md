@@ -1,6 +1,6 @@
 # Zugspätze
 
-A static website in German, English and French, live at https://vineethmantony.github.io/zugspaetze/. No server code, accounts or tracking. Open `index.html` to use it on your computer.
+A static website in German and English, live at https://vineethmantony.github.io/zugspaetze/. No server code, accounts or tracking. Open `index.html` to use it on your computer.
 
 ## Put it online
 
@@ -9,9 +9,10 @@ Upload everything in this folder to any static web host, such as your own web sp
 ## Files
 
 - `index.html`: the page, its styles and its code
-- `lang.js`: all texts in German, English and French; add `?lang=en` or `?lang=fr` to the address to link to a language
+- `lang.js`: all texts in German and English; add `?lang=en` or `?lang=de` to the address to link to a language
 - `data.js`: delay statistics per train since July 2024
 - `days/`: one file per destination with daily average delays of every direct connection
+- `old.js`: the same for trains that no longer run, loaded only when needed
 - `history.js`: yearly punctuality per station since 2015 and for Germany since 2010
 - `fonts/`: Barlow (SIL Open Font License)
 - `logo.svg`, `favicon.svg`, `favicon-32.png`, `icon-180.png`: logo and icons

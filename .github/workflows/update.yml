@@ -41,7 +41,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           tail -n 25 run.log > tools/last_run.txt
-          git add -A data.js days history.js index.html tools/last_run.txt
+          git add -A data.js old.js days history.js index.html tools/last_run.txt
           git diff --cached --quiet && exit 0
           git commit -qm "Data until $(date -u -d yesterday +%F)"
           git push

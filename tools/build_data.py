@@ -118,8 +118,11 @@ def route_calendars(names, folder):
     print(sum(len(v) for v in out.values()), 'direct connections with daily values')
 mm = c.sql("select min(t)::date, max(t)::date from g where t>='2024-07-01'").fetchall()[0]
 used = c.sql("select count(*) from g where not skip").fetchall()[0][0]
-data = {'from': str(mm[0]), 'to': str(mm[1]), 'rows': used, 'stations': list(stations), 'month': month_factors(), 'trains': trains}
+data = {'from': str(mm[0]), 'to': str(mm[1]), 'rows': used, 'stations': list(stations), 'month': month_factors(), 'trains': [t for t in trains if 'l' not in t]}
 open(out, 'w', encoding='utf-8').write('window.DATA='+json.dumps(data, ensure_ascii=False, separators=(',', ':'))+';\n')
+# trains not seen since the timetable change: loaded by the page only when needed
+old = os.path.join(os.path.dirname(os.path.abspath(out)), 'old.js')
+open(old, 'w', encoding='utf-8').write('window.OLD='+json.dumps([t for t in trains if 'l' in t], ensure_ascii=False, separators=(',', ':'))+';\n')
 print(len(trains), 'trains', len(stations), 'stations', 'old', sum('l' in t for t in trains), 'rows', used)
 route_calendars(list(stations), os.path.join(os.path.dirname(os.path.abspath(out)), 'days'))
 # yearly station figures from own counts (2015 to 2024 are official)
