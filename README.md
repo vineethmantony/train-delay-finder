@@ -9,6 +9,7 @@ Upload everything in this folder to any static web host, such as your own web sp
 ## Files
 
 - `index.html`: the page, its styles and its code
+- `impressum.html`: legal notice and privacy
 - `lang.js`: all texts in German and English; add `?lang=en` or `?lang=de` to the address to link to a language
 - `data.js`: delay statistics per train since July 2024
 - `days/`: one file per destination with daily average delays of every direct connection
