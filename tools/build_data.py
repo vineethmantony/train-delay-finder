@@ -6,8 +6,8 @@ c = duckdb.connect()
 # A stop without a live report has an empty "ac" and is left out instead of being counted as on time.
 # x: arrival cancelled (at the first station: departure cancelled), xd: departure cancelled
 c.sql(f"""create table g as select distinct on (id) station, train_type||' '||train_number as nm, coalesce(dest,'') as dest, case when ap is null then dx else ax end as x, dx as xd,
-  regexp_replace(id,'-\\d+$','') as rid, ap, ac, dp, coalesce(ap,dp) as t, try_strptime('20'||regexp_extract(id,'-(\\d{{10}})-\\d+$',1),'%Y%m%d%H%M') as st,
-  ap is not null and ac is null and not ax as skip
+  regexp_replace(id,'-\\d+$','') as rid, ap, ac, dp, dc, coalesce(ap,dp) as t, try_strptime('20'||regexp_extract(id,'-(\\d{{10}})-\\d+$',1),'%Y%m%d%H%M') as st,
+  ap is not null and ac is null and not ax as skip, dc is null and not dx as dskip
   from read_parquet('{src}') where coalesce(ap,dp) < '{today}' order by id, ac is null""")
 c.sql("delete from g where st is null")
 # Finished months store the planned time when a report is missing. Hours full of exact zeros and trips
@@ -15,7 +15,7 @@ c.sql("delete from g where st is null")
 c.sql("""create table bad as select t::date as d0, hour(t) as h0 from g where ap is not null and not x and not skip group by 1,2
   having (count(*)>=25 and avg((ac=ap)::int)>=0.6) or (count(*)>=50 and avg((ac=ap)::int)>=0.45)""")
 c.sql("create table zero as select rid from g where ap is not null group by 1 having count(*)>=4 and not bool_or(x) and coalesce(bool_and(ac=ap),false)")
-c.sql("""create or replace table g as select g.* replace (skip or (ap is not null and not x and ac=ap and (b.d0 is not null or z.rid is not null)) as skip)
+c.sql("""create or replace table g as select g.* replace (skip or (ap is not null and not x and ac=ap and (b.d0 is not null or z.rid is not null)) as skip, dskip or (dc=dp and not xd and (b.d0 is not null or z.rid is not null)) as dskip)
   from g left join bad b on t::date=b.d0 and hour(t)=b.h0 left join zero z on z.rid=g.rid order by nm""")
 tot = c.sql("select count(*) from g").fetchall()[0][0]
 
@@ -45,7 +45,7 @@ def runs_on(rs):                               # weekdays the train ran in the l
     return sum(1 << i for i in range(7) if k[i] >= .2*max(k))
 names = [r[0] for r in c.sql("select distinct nm from g order by 1").fetchall()]
 for nm in names:
-    rs = c.execute("select nm,strftime(st,'%H%M')||dest,rid,st,station,ap,dp,ac,x,skip from g where nm=? order by st,t",[nm]).fetchall()
+    rs = c.execute("select nm,strftime(st,'%H%M')||dest,rid,st,station,ap,dp,ac,x,skip,dc,xd,dskip from g where nm=? order by st,t",[nm]).fetchall()
     rides = {r[2] for r in rs}; days = {r[3].date() for r in rs}
     groups = {nm: rs}
     if len(rides) > 1.3*len(days):             # name is a line, not one train: split by start time and destination
@@ -65,11 +65,13 @@ for nm in names:
         stops = {k: (mode(v[0]) if v[0] else None, mode(v[1]) if v[1] else None) for k, v in info.items() if len(v[2]) >= need}
         if len(stops) < 2: continue
         order = sorted(stops, key=lambda k: stops[k][0] if stops[k][0] is not None else stops[k][1])
-        hist = {k: [] for k in order}; runs = collections.defaultdict(set)
+        hist = {k: [] for k in order}; dep = {k: [] for k in order}; runs = collections.defaultdict(set)
         for r in rs:
             k = r[4]
             if k not in stops: continue
             if r[3] >= lim: runs[k].add(r[2])
+            if r[6] and stops[k][1] is not None and not r[12] and abs(mins(r[6], r[3].replace(hour=0, minute=0))-stops[k][1]) <= 45:
+                dep[k].append((r[6], None if r[11] else max(0, mins(r[10], r[6])), 0))
             if r[9] or not r[5] or stops[k][0] is None: continue
             # same number at a very different time is a different train: ignore
             if abs(mins(r[5], r[3].replace(hour=0, minute=0))-stops[k][0]) > 45: continue
@@ -84,7 +86,8 @@ for nm in names:
             L.append([sid(k), *stops[k], *[stat([z for d, z, _ in hist[k] if d >= p]) for p in P],
                       [round(sum(v)/len(v)) if len(v) >= 3 else -1 for v in mon] if hist[k] else 0,
                       weekdays(hist[k]) if cur and hist[k] else 0,
-                      reach(hist[k]) if cur and hist[k] else 0])
+                      reach(hist[k]) if cur and hist[k] else 0,
+                      reach(dep[k]) if cur and dep[k] else 0])
         bad = [[i, j] for (i, a), (j, b) in itertools.combinations(enumerate(order), 2) if not runs[a] & runs[b]]
         t = {'n': nm, 's': L}
         if cur and (m := runs_on(rs)) is not None and m != 127: t['d'] = m
