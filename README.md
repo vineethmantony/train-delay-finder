@@ -1,6 +1,6 @@
 # Zugspätze
 
-A static website in German and English, live at https://vineethmantony.github.io/zugspaetze/. No server code, accounts or tracking. Open `index.html` to use it on your computer.
+A static website in German and English, live at https://zugspaetze.de/. No server code, accounts or tracking. Open `index.html` to use it on your computer.
 
 ## Put it online
 
