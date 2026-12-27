@@ -295,4 +295,5 @@ $('swap').onclick=()=>{const x=$('from').value;$('from').value=$('to').value;$('
 $('hubs').onclick=e=>{const h=e.target.dataset?.h;if(h){$('to').value=nice(D.stations[h]);go()}};
 H=window.HISTORY;
 Promise.resolve(window.DATA).then(d=>{if(!d)throw 0;D=d;D.norm=d.stations.map(norm);setLang(lang)}).catch(()=>{$('sum').textContent=T.failed});
-}</script></body></html>
+}</script>
+<script>if(location.hostname==='zugspaetze.de')window.goatcounter={path:'/'}; else window.goatcounter={no_onload:true}</script><script data-goatcounter="https://zugspaetze.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
