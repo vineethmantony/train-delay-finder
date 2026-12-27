@@ -107,7 +107,7 @@ footer .w{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px}footer h2{fon
 @media(max-width:700px){footer .w{grid-template-columns:1fr}}
 </style>
 <footer><div class="w"><p data-h="f1"><b>Entschädigung:</b> Ab 60 Minuten Verspätung am Ziel gibt es 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Angezeigt ist der Schnitt über alle Fahrten.</p><p><b data-t="fd">Daten:</b> Deutsche Bahn (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, <span data-t="fa">aufbereitet</span>) <span data-t="fv">über</span> <a href="https://github.com/piebro/deutsche-bahn-data">deutsche-bahn-data</a>, <span id="span"></span>. <span data-t="fn">Keine Live-Auskunft, Angaben ohne Gewähr.</span> <a href="https://github.com/vineethmantony/zugspaetze#how-the-numbers-are-made" data-t="fm">Quellen und Methode</a></p><p class="by">© 2026 Vineeth Antony<br><small data-t="indep">Unabhängiges Projekt, kein Angebot der Deutschen Bahn.</small></p></div></footer>
-<script src="lang.js?v=783f36a4"></script><script src="data.js?v=42d3af3c"></script><script src="history.js?v=11676f63"></script>
+<script src="lang.js?v=3dd1c988"></script><script src="data.js?v=42d3af3c"></script><script src="history.js?v=11676f63"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nice=s=>s.replace(/\s*(\([^)]*\))\s*/g,' $1 ').trim(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z]/g,'');
@@ -178,25 +178,41 @@ const chance=(t,m)=>{const[n,...c]=t.rc;let i=STEPS.findIndex(x=>x>=m);if(i<0)i=
 const run=(t,off,d)=>!d||(t.d??127)>>((((d.getDay()+6)%7-off)%7+7)%7)&1,within=(r,m)=>m<0?0:chance({rc:r},m);
 // chance to reach B: A may be late, B may leave late, a cancelled train is missed. slack = planned minus needed change time
 const got=(ra,rd,slack)=>{if(!rd||rd[0]<20)return within(ra,slack);const[n,...c]=rd;return STEPS.reduce((s,x,k)=>s+(c[k]-(k?c[k-1]:0))/n*within(ra,slack+(k?(x+STEPS[k-1])/2:0)),0)};
-const intime=(j,by)=>{let s=0,q=0;for(const x of j.next){const y=Math.max(q,x.q);s+=(y-q)*within(x.ra,by-x.arr);q=y}return s};
-function changes(a,b,d,min,R){const on=new Map,out=[],ok=(t,i,j)=>!t.x?.some(x=>x[0]===i&&x[1]===j);
- for(const t of D.trains){if(t.l)continue;const j=t.s.findIndex(s=>s[0]===b);if(j<1||t.s[j][1]==null||!(t.s[j][8]?.[0]>=20))continue;
-  for(let i=0;i<j;i++){const p=t.s[i];if(p[0]===a||p[2]==null||t.s[j][1]<=p[2]||!ok(t,i,j))continue;if(!on.has(p[0]))on.set(p[0],[]);on.get(p[0]).push({t,dep:p[2]%1440,off:Math.floor(p[2]/1440),dur:t.s[j][1]-p[2],rd:p[9],ra:t.s[j][8]})}}
- for(const t of D.trains){if(t.l)continue;const i=t.s.findIndex(s=>s[0]===a);if(i<0||t.s[i][2]==null)continue;const e=t.s.findIndex(s=>s[0]===b);if(e>i&&ok(t,i,e))continue;
+const intime=(j,by)=>{let s=0,q=0;for(const x of j.next){const y=Math.max(q,x.q);s+=(y-q)*(x.sub?intime(x.sub,by):within(x.ra,by-x.arr));q=y}return s};
+const ok=(t,i,j)=>!t.x?.some(x=>x[0]===i&&x[1]===j);
+const at0=s=>{if(!D.at){D.at=new Map;for(const t of D.trains)if(!t.l)t.s.forEach((x,i)=>D.at.has(x[0])?D.at.get(x[0]).push([t,i]):D.at.set(x[0],[[t,i]]))}return D.at.get(s)||[]};
+let onB=-1,onM;const onward=b=>{if(onB===b)return onM;const on=new Map;for(const[t,j]of at0(b)){if(j<1||t.s[j][1]==null||!(t.s[j][8]?.[0]>=20))continue;
+  for(let i=0;i<j;i++){const p=t.s[i];if(p[2]==null||t.s[j][1]<=p[2]||!ok(t,i,j))continue;if(!on.has(p[0]))on.set(p[0],[]);on.get(p[0]).push({t,dep:p[2]%1440,off:Math.floor(p[2]/1440),dur:t.s[j][1]-p[2],rd:p[9],ra:t.s[j][8]})}}onB=b;return onM=on};
+function changes(a,b,d,min,R){const on=onward(b),out=[];
+ for(const[t,i]of at0(a)){if(t.s[i][2]==null)continue;const e=t.s.findIndex(s=>s[0]===b);if(e>i&&ok(t,i,e))continue;
   const dep=t.s[i][2]%1440;if(!run(t,Math.floor(t.s[i][2]/1440),d))continue;let best=null;
-  for(let j=i+1;j<t.s.length;j++){const s=t.s[j],L=on.get(s[0]);if(!L||s[1]==null||s[1]<=t.s[i][2]||!(s[8]?.[0]>=20)||!ok(t,i,j))continue;
+  for(let j=i+1;j<t.s.length;j++){const s=t.s[j],L=on.get(s[0]);if(!L||s[0]===b||s[1]==null||s[1]<=t.s[i][2]||!(s[8]?.[0]>=20)||!ok(t,i,j))continue;
    const at=dep+s[1]-t.s[i][2];let next=[];
    for(const c of L){if(c.t===t||c.t.n===t.n)continue;const g=((c.dep-at)%1440+1440)%1440;if(g<min||g>240)continue;const abs=at+g,z=Math.floor(abs/1440);
     if(run(c.t,c.off,d&&new Date(d.getFullYear(),d.getMonth(),d.getDate()+z)))next.push({n:c.t.n,g,dep:abs,arr:abs+c.dur,rd:c.rd,ra:c.ra})}
    next.sort((x,y)=>y.dep-x.dep||x.arr-y.arr);let lo=1e9;next=next.filter(x=>x.arr<lo&&(lo=x.arr,1)).reverse().slice(0,6);if(!next.length)continue;
    for(const x of next)x.q=got(s[8],x.rd,x.g-min);
-   const f=next[0],score=f.arr+(1-f.q)*((next[1]?.arr??f.arr+240)-f.arr);if(!best||score<best.score)best={n:t.n,dep,at,h:s[0],next,score,arr:f.arr,q:f.q,dur:f.arr-dep}}
+   const f=next[0],score=f.arr+(1-f.q)*((next[1]?.arr??f.arr+240)-f.arr);if(!best||score<best.score)best={n:t.n,dep,at,h:s[0],next,score,arr:f.arr,q:f.q,dur:f.arr-dep,rd:t.s[i][9]}}
   if(best)out.push(best)}
- // keep a connection only if nothing leaves later (or at the same time) and arrives earlier
- const dir=R.map(t=>({dep:t.dep,arr:t.dep+t.dur}));
- return out.filter(x=>!dir.some(y=>y.dep>=x.dep&&y.arr<=x.arr)&&!out.some(y=>y!==x&&y.dep>=x.dep&&y.score<=x.score&&(y.dep>x.dep||y.score<x.score||out.indexOf(y)<out.indexOf(x)))).sort((x,y)=>x.dep-y.dep)}
-const route=j=>{const f=j.next[0],o=j.next[1],h=esc(nice(D.stations[j.h]));return`<ul class="via"><li>${T.leg(esc(j.n),hm(j.dep%1440),hm(j.at%1440),h)}</li><li>${T.leg2(esc(f.n),hm(f.dep%1440),hm(f.arr%1440),f.g)}</li></ul><p class="nt">${o?T.planB(esc(o.n),hm(o.dep%1440),hm(o.arr%1440)):T.noB}</p>`};
-const cards=(J,h)=>{const l=`<p class="nt">${T.chP}</p>`+J.map(j=>`<article class="t j"><div><strong>${hm(j.dep)} – ${hm(j.arr%1440)}${j.arr>=1440?' +1':''}</strong><small>${T.dur(Math.floor(j.dur/60),j.dur%60)}</small></div><div class="avg">${pc(j.q)}<br><span>${T.conn}</span></div><div class="bw">${route(j)}</div></article>`).join('');$('chg1').innerHTML=!J.length?'':h?`<details><summary>${T.chH} (${J.length})</summary>${l}</details>`:`<h2>${T.chN}</h2>${l}`};
+ return pareto(out,R)}
+// keep a connection only if nothing leaves later (or at the same time) and arrives earlier
+const pareto=(out,R)=>{const dir=R.map(t=>({dep:t.dep,arr:t.dep+t.dur}));
+ return out.filter((x,i)=>!dir.some(y=>y.dep>=x.dep&&y.arr<=x.arr)&&!out.some((y,k)=>k!==i&&y.dep>=x.dep&&y.score<=x.score&&(y.dep>x.dep||y.score<x.score||k<i))).sort((x,y)=>x.dep-y.dep)};
+// Two changes: train A to one of the busiest stations it serves, from there a connection with one change
+function changes2(a,b,d,min,R){const T1=at0(a).filter(([t,i])=>t.s[i][2]!=null&&run(t,Math.floor(t.s[i][2]/1440),d)),H=new Set,out=[],sub=new Map;
+ for(const[t,i]of T1)for(let j=i+1;j<t.s.length;j++)if(t.s[j][8]?.[0]>=20)H.add(t.s[j][0]);H.delete(b);
+ for(const x of[...H].sort((x,y)=>at0(y).length-at0(x).length).slice(0,40)){const l=changes(x,b,d,min,[]);if(l.length)sub.set(x,l)}
+ for(const[t,i]of T1){const dep=t.s[i][2]%1440;let best=null;
+  for(let j=i+1;j<t.s.length;j++){const s=t.s[j],L=sub.get(s[0]);if(!L||s[1]==null||s[1]<=t.s[i][2]||!(s[8]?.[0]>=20)||!ok(t,i,j))continue;const at=dep+s[1]-t.s[i][2];
+   const next=L.filter(y=>y.n!==t.n&&y.h!==a&&y.dep-at>=min&&y.dep-at<=240).slice(0,6).map(y=>({n:y.n,g:y.dep-at,dep:y.dep,arr:y.arr,sub:y,q:got(s[8],y.rd,y.dep-at-min)}));if(!next.length)continue;
+   const f=next[0],score=f.sub.score+(1-f.q)*((next[1]?.sub.score??f.sub.score+240)-f.sub.score);if(!best||score<best.score)best={n:t.n,dep,at,h:s[0],next,score,arr:f.arr,q:f.q*f.sub.q,dur:f.arr-dep,two:1}}
+  if(best)out.push(best)}
+ return pareto(out,R)}
+// all connections with a change; two changes only where there is little choice
+const linked=(a,b,d,min,R)=>{const J=changes(a,b,d,min,R);return R.length+J.length>=4?J:pareto(J.concat(changes2(a,b,d,min,R)),R)};
+const at1=m=>hm(m%1440),miss=(h,o)=>o?T.planB(h,esc(o.n),at1(o.dep),at1(o.arr)):T.noB(h);
+const route=j=>{const f=j.next[0],s=f.sub,N=x=>esc(nice(D.stations[x])),z=s?s.next[0]:f;return`<ul class="via"><li>${T.leg(esc(j.n),at1(j.dep),at1(j.at),N(j.h))}</li>${s?`<li>${T.legM(esc(f.n),at1(f.dep),at1(s.at),N(s.h),f.g)}</li>`:''}<li>${T.leg2(esc(z.n),at1(z.dep),at1(z.arr),z.g)}</li></ul><p class="nt">${miss(N(j.h),j.next[1])}${s?'<br>'+miss(N(s.h),s.next[1]):''}</p>`};
+const cards=(J,h)=>{const l=`<p class="nt">${T.chP}</p>`+J.map(j=>`<article class="t j"><div><strong>${hm(j.dep)} – ${hm(j.arr%1440)}${j.arr>=1440?' +1':''}</strong><small>${T.dur(Math.floor(j.dur/60),j.dur%60)}</small></div><div class="avg">${pc(j.q)}<br><span>${T.conn}</span></div><div class="bw">${route(j)}</div></article>`).join('');$('chg1').innerHTML=!J.length?'':h?`<details><summary>${J.some(j=>j.two)?T.chN12:T.chH} (${J.length})</summary>${l}</details>`:`<h2>${J.every(j=>j.two)?T.chN2:J.some(j=>j.two)?T.chN12:T.chN}</h2>${l}`};
 // the train face: 0 awake ... 4 asleep, same steps as the calendar colours
 const tired=n=>n<8?0:n<12?1:n<16?2:n<25?3:4;
 const face=(v,k)=>{const eye=x=>`<circle cx="${x}" cy="35" r="6" fill="#fff"/><circle cx="${x+(v?1:0)}" cy="${v?37:35.5}" r="3" fill="#17284d"/><g clip-path="url(#${k}${x})"><g class="lid" style="--l:${[-12,-8.5,-6,-4,0][v]}px"><rect x="${x-6.5}" y="28.500" width="13" height="13" fill="#6f9fd6"/></g></g>`,
@@ -212,8 +228,8 @@ function must(R,J=[]){last=[R,J];const v=$('by').value;$('must').hidden=!R.some(
  const dots=c=>$('dots').innerHTML=A.filter(t=>t.arr%1440>=240).map(t=>`<i${c&&t.n===c.n&&t.dep===c.dep?' class="pick"':''} style="left:${place(t.arr%1440)*100}%"></i>`).join('');
  if(!Q.length){dots();setMood(2);$('ans').innerHTML=`<div><p id="v">${T.none}</p><p>${T.noneP(v)}</p></div>`;return}
  const ok=Q.find(t=>t.p>=want),c=ok||[...Q].sort((x,y)=>y.p-x.p)[0],k=Q.indexOf(c),show=Q.slice(Math.max(0,Math.min(k-3,Q.length-5)),Math.max(5,k+2)),n=c.j?0:c.rc[0],hit=Math.round(c.p*n),next=Q[k-1],dl=Math.round(c.exp),lv=c.j?[.95,.88,.78,.65].filter(x=>c.j.q<x).length:tired(dl);dots(c);setMood(lv);
- const row=t=>`<div class="${t===c?'pick':''}"><b>${hm(t.dep)} – ${hm(t.arr)}</b><u><i data-n="${esc(t.n)}${t.dep}" data-w="${t.p*100}" style="width:${bars0[t.n+t.dep]??t.p*100}%"></i></u><strong>${pc(t.p)}</strong><span class="nt">${t.j?T.two2(esc(t.n),esc(t.j.next[0].n),esc(nice(D.stations[t.j.h]))):esc(t.n)+", "+T.gap(t.gap)}</span></div>`;
- $('ans').innerHTML=`<div><div class="mood">${face(lv,'m')}<p>${c.j?T.mCatch(esc(nice(D.stations[c.j.h])),pc(c.j.q)):T.mood(esc(c.n),dl)}</p></div><p id="v">${ok?T.take(esc(c.n),hm(c.dep)):T.unsure}</p><p>${ok?'':T.best(esc(c.n),hm(c.dep))+' '}${c.j?T.chance(pc(c.p),v):T.hit(hit,n,v)}</p>${c.j?route(c.j):''}${ok&&next?`<p>${T.later(hm(next.dep),pc(next.p))}</p>`:ok?'':`<p>${T.early}</p>`}<p class="nt">${T.walk}</p></div><div class="lad">${show.map(row).join('')}</div>`;
+ const row=t=>`<div class="${t===c?'pick':''}"><b>${hm(t.dep)} – ${hm(t.arr)}</b><u><i data-n="${esc(t.n)}${t.dep}" data-w="${t.p*100}" style="width:${bars0[t.n+t.dep]??t.p*100}%"></i></u><strong>${pc(t.p)}</strong><span class="nt">${t.j?.two?T.three(esc(t.n),esc(t.j.next[0].n),esc(t.j.next[0].sub.next[0].n)):t.j?T.two2(esc(t.n),esc(t.j.next[0].n),esc(nice(D.stations[t.j.h]))):esc(t.n)+", "+T.gap(t.gap)}</span></div>`;
+ $('ans').innerHTML=`<div><div class="mood">${face(lv,'m')}<p>${c.j?c.j.two?T.mCatch2(pc(c.j.q)):T.mCatch(esc(nice(D.stations[c.j.h])),pc(c.j.q)):T.mood(esc(c.n),dl)}</p></div><p id="v">${ok?T.take(esc(c.n),hm(c.dep)):T.unsure}</p><p>${ok?'':T.best(esc(c.n),hm(c.dep))+' '}${c.j?T.chance(pc(c.p),v):T.hit(hit,n,v)}</p>${c.j?route(c.j):''}${ok&&next?`<p>${T.later(hm(next.dep),pc(next.p))}</p>`:ok?'':`<p>${T.early}</p>`}<p class="nt">${T.walk}</p></div><div class="lad">${show.map(row).join('')}</div>`;
  const I=[...$('ans').querySelectorAll('[data-w]')];$('ans').offsetWidth;bars0={};for(const e of I){e.style.width=e.dataset.w+'%';bars0[e.dataset.n]=e.dataset.w}}
 // trains not seen since the timetable change are in old.js, loaded only when needed
 let oldState=0;const loadOld=()=>{if(oldState)return;oldState=1;const e=document.createElement('script');e.src='old.js?v=afcc025f';e.onload=()=>{D.trains=D.trains.concat(window.OLD||[]);oldState=2;draw()};e.onerror=()=>{oldState=0};document.head.append(e)};
@@ -222,12 +238,12 @@ function draw(){const a=find($('from').value),b=find($('to').value),S=D.stations
  let R=pairs(a,b),cur=R.filter(t=>!t.old),gone=0;if(!$('old').checked&&cur.length){R=cur}else gone=!cur.length&&R.length;
  estimate(R,day());if(R.length){trip={a,b,wk:R.map(t=>t.wk).filter(Boolean)};calendar();when(R,day())}else $('cal').hidden=true;
  const mc=+$('chg').value;if($('old').checked)loadOld();
- if(!R.length){const J=mc?changes(a,b,day(),mc,[]):[];if(J.length){$('flt').hidden=true;$('sum').textContent=T.nodir(nice(S[a]),nice(S[b]));must([],J);cards(J,0);return}loadOld();setMood(2);const H=S.map((_,h)=>h===a||h===b?null:{h,n:Math.min(pairs(a,h).length,pairs(h,b).length)}).filter(x=>x&&x.n).sort((x,y)=>y.n-x.n).slice(0,6);
+ if(!R.length){const J=mc?linked(a,b,day(),mc,[]):[];if(J.length){$('flt').hidden=true;$('sum').textContent=(J.every(j=>j.two)?T.nodir2:T.nodir)(nice(S[a]),nice(S[b]));must([],J);cards(J,0);return}loadOld();setMood(2);const H=S.map((_,h)=>h===a||h===b?null:{h,n:Math.min(pairs(a,h).length,pairs(h,b).length)}).filter(x=>x&&x.n).sort((x,y)=>y.n-x.n).slice(0,6);
   $('sum').textContent=T.nodirect(nice(S[a]),nice(S[b]))+(H.length?' '+T.change:'');
   $('hubs').innerHTML=H.map(x=>`<button type="button" data-h="${x.h}">${esc(nice(S[x.h]))}</button>`).join('');return}
  const dt=day();let not=0;$('dl').textContent=T.date+(dt?' ('+WD[(dt.getDay()+6)%7]+')':'');
  if(dt){const y=R.filter(t=>t.old||runs(t,dt));if(y.some(t=>!t.old)||gone){not=R.length-y.length;R=y}else if(!gone){not=-1}}
- const J=mc&&!gone?changes(a,b,dt,mc,R):[],many=R.length>=8;must(R,many?[]:J);cards(J,1);if(mc&&!gone)$('chg1').insertAdjacentHTML('beforeend',J.length?(many?`<p class="nt">${T.manyP}</p>`:''):`<p class="nt">${T.noChg}</p>`);
+ const J=mc&&!gone?linked(a,b,dt,mc,R):[],many=R.length>=8;must(R,many?[]:J);cards(J,1);if(mc&&!gone)$('chg1').insertAdjacentHTML('beforeend',J.length?(many?`<p class="nt">${T.manyP}</p>`:''):`<p class="nt">${T.noChg}</p>`);
  const o=$('sort').value,few=t=>t.c<15,by={dep:(x,y)=>x.dep-y.dep,low:(x,y)=>few(x)-few(y)||x.exp-y.exp,refund:(x,y)=>few(x)-few(y)||back(y)-back(x),flex:(x,y)=>few(x)-few(y)||y.late-x.late}[o];R.sort(by);
  const G=R.filter(t=>!few(t)&&(!t.old||gone));
  if(G.length>1){const l=[...G].sort((x,y)=>x.exp-y.exp),A=l[0],Z=l.at(-1),m=[...G].sort((x,y)=>back(y)-back(x))[0];
