@@ -41,7 +41,7 @@ button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:4px;cursor:
 <label id="da"><span id="dl">Reisetag</span><input id="date" type="date"></label><button id="go" type="submit" data-t="go">Zug finden</button></form></div></header>
 <style>
 #sum{padding:26px 0 8px;font-size:21px;line-height:1.4;max-width:62ch}#sum b{font-weight:700}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--dim);padding-bottom:12px}
+.key[hidden]{display:none!important}.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--dim);padding-bottom:12px}
 .key i{display:inline-block;width:14px;height:14px;border-radius:2px;margin-right:6px;vertical-align:-2px}
 .t{display:grid;grid-template-columns:190px 110px 1fr 240px;gap:6px 22px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
 .t strong{font-size:22px;font-weight:600;white-space:nowrap}.t small{display:block;font-size:15px;color:var(--dim)}
@@ -54,7 +54,7 @@ details{grid-column:1/-1}summary{cursor:pointer;font-size:16px;font-weight:600;m
 </style>
 <style>
 #must{background:light-dark(#f0f3f5,#23272f);padding:34px 0 38px}#must h2{font-size:30px;line-height:1.15}#must .in{margin:4px 0 18px;max-width:64ch}
-.ask{display:grid;grid-template-columns:180px 1fr;gap:12px;max-width:560px}.ask input,.ask select{border:1px solid var(--line)}
+.ask{display:grid;grid-template-columns:170px 1fr 1fr;gap:12px;max-width:760px}.ask input,.ask select{border:1px solid var(--line)}
 .sl{margin-top:18px;max-width:760px}.sl input{height:44px;margin:0;padding:0;background:none;border:0;cursor:grab;-webkit-appearance:none;appearance:none;touch-action:pan-y}.sl input:active{cursor:grabbing}
 .sl input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--sign) var(--p),var(--line) 0)}.sl input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--sign) var(--p),var(--line) 0)}
 .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;border:7px solid var(--sign);box-shadow:0 1px 5px rgb(0 0 0/.35)}.sl input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:7px solid var(--sign);box-shadow:0 1px 5px rgb(0 0 0/.35)}
@@ -65,11 +65,13 @@ details{grid-column:1/-1}summary{cursor:pointer;font-size:16px;font-weight:600;m
 .lad u i{transition:width .25s}
 #ans{display:grid;grid-template-columns:1fr 1.1fr;gap:26px 48px;margin-top:26px;align-items:start}#v{font-size:clamp(28px,4vw,42px);font-weight:700;line-height:1.08;margin-bottom:10px}#ans p+p{margin-top:10px}
 .lad{display:grid;gap:14px}.lad div{display:grid;grid-template-columns:132px 1fr 62px;gap:2px 12px;align-items:center}.lad b{font-weight:600;font-size:18px}.lad .nt{grid-column:1/-1}.lad u{display:block;height:22px;border-radius:3px;background:var(--line);overflow:hidden}.lad u i{display:block;height:100%;background:var(--b)}.lad .pick u i{background:var(--sign)}.lad strong{text-align:right;font-size:18px}
+.via{list-style:none;margin:12px 0 0;padding:0 0 0 20px;border-left:4px solid var(--line)}.via li{position:relative;padding:3px 0}.via li::before{content:"";position:absolute;left:-28px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--sign)}.via b{font-weight:600}.j{align-items:start}.j .bw{grid-column:3/-1}.j .via{margin-top:0}@media(max-width:820px){.j .bw{grid-column:1/-1}}
+#chg1 h2{font-size:30px;line-height:1.15;padding-top:26px}#chg1 details{border-top:1px solid var(--line)}#chg1 summary{font-size:20px;min-height:60px}#chg1 p.nt{margin:4px 0 14px;max-width:66ch}
 .nt{font-size:15px;color:var(--dim)}
-@media(max-width:820px){#ans{grid-template-columns:1fr}}@media(max-width:400px){.ask{grid-template-columns:1fr}.lad div{grid-template-columns:118px 1fr 56px}}
+@media(max-width:820px){#ans{grid-template-columns:1fr}}@media(max-width:600px){.ask{grid-template-columns:1fr 1fr}.ask label:nth-child(3){grid-column:1/-1}}@media(max-width:400px){.ask{grid-template-columns:1fr}.lad div{grid-template-columns:118px 1fr 56px}}
 </style>
 <section id="must" hidden><div class="w"><h2 data-t="mustH">Wann musst du losfahren?</h2><p class="in" data-t="mustP">Der späteste Zug, mit dem du rechtzeitig ankommst. Ausfälle sind eingerechnet.</p>
-<div class="ask" id="g"><label><span data-t="by">Am Bahnhof sein um</span><input id="by" type="time" value="14:00"></label><label><span data-t="sure">Wie sicher soll es sein?</span><select id="sure"><option value="80" data-t="s80">Ziemlich sicher (80 %)</option><option value="90" selected data-t="s90">Sicher (90 %)</option><option value="95" data-t="s95">Sehr sicher (95 %)</option></select></label></div><div class="sl" id="sl"><div id="dots" aria-hidden="true"></div><input id="bys" type="range" min="240" max="1435" step="5" value="840" data-a="slide"><div class="slh" aria-hidden="true"><span>04:00</span><span data-t="drag"></span><span>24:00</span></div></div><div id="ans" aria-live="polite"></div></div></section>
+<div class="ask" id="g"><label><span data-t="by">Am Bahnhof sein um</span><input id="by" type="time" value="14:00"></label><label><span data-t="sure">Wie sicher soll es sein?</span><select id="sure"><option value="80" data-t="s80">Ziemlich sicher (80 %)</option><option value="90" selected data-t="s90">Sicher (90 %)</option><option value="95" data-t="s95">Sehr sicher (95 %)</option></select></label><label><span data-t="chg">Umsteigen</span><select id="chg"><option value="0" data-t="c0"></option><option value="5" data-t="c5"></option><option value="10" selected data-t="c10"></option><option value="15" data-t="c15"></option></select></label></div><div class="sl" id="sl"><div id="dots" aria-hidden="true"></div><input id="bys" type="range" min="240" max="1435" step="5" value="840" data-a="slide"><div class="slh" aria-hidden="true"><span>04:00</span><span data-t="drag"></span><span>24:00</span></div></div><div id="ans" aria-live="polite"></div></div></section>
 <style>
 #cal{padding-top:34px;padding-bottom:36px}#cal h2{font-size:30px;line-height:1.15}#cal .in{margin:4px 0 20px;max-width:66ch}
 .two{display:grid;grid-template-columns:1.15fr 1fr;gap:32px 48px;align-items:start}.two h3{margin:0;font-size:18px}
@@ -89,7 +91,7 @@ details{grid-column:1/-1}summary{cursor:pointer;font-size:16px;font-weight:600;m
 <div id="wh"></div></div></section>
 <main class="w"><p id="sum" aria-live="polite" data-t="loading">Verspätungsdaten werden geladen …</p><div id="hubs"></div>
 <div class="opt" id="flt" hidden><label><span data-t="per">Zeitraum der Daten</span><select id="per"><option value="0" data-t="per0">Alle Daten seit Juli 2024</option><option value="1" data-t="per1">Letzte 12 Monate</option><option value="2" data-t="per2">Letzte 90 Tage</option></select></label><label><span data-t="sort">Sortieren nach</span><select id="sort"><option value="dep" data-t="dep">Abfahrtszeit</option><option value="low" data-t="low">Geringste Verspätung zuerst</option><option value="refund" data-t="refund">Höchste Entschädigung zuerst</option><option value="flex" data-t="flex">Am häufigsten 20+ Min. zu spät zuerst</option></select></label><label class="ck"><input id="old" type="checkbox"><span data-t="old">Auch Züge zeigen, die seit dem Fahrplanwechsel am 13. Dezember 2026 nicht mehr erfasst wurden</span></label></div>
-<div class="key" id="key" hidden><span><i style="background:var(--a)"></i><span data-t="k1">unter 6 Min.</span></span><span><i style="background:var(--b)"></i>6–19</span><span><i style="background:var(--c)"></i>20–59</span><span><i style="background:var(--d)"></i><span data-t="k4">60 oder mehr</span></span></div><div id="list"></div></main>
+<div class="key" id="key" hidden><span><i style="background:var(--a)"></i><span data-t="k1">unter 6 Min.</span></span><span><i style="background:var(--b)"></i>6–19</span><span><i style="background:var(--c)"></i>20–59</span><span><i style="background:var(--d)"></i><span data-t="k4">60 oder mehr</span></span></div><div id="list"></div><section id="chg1"></section></main>
 <style>
 #long{padding-top:44px}#long h2{font-size:30px;line-height:1.15;max-width:26ch}#long>p{margin:8px 0 26px;max-width:66ch}
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:34px 48px}.lg h3{margin:0 0 10px;font-size:18px}
@@ -105,12 +107,12 @@ footer .w{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px}footer h2{fon
 @media(max-width:700px){footer .w{grid-template-columns:1fr}}
 </style>
 <footer><div class="w"><p data-h="f1"><b>Entschädigung:</b> Ab 60 Minuten Verspätung am Ziel gibt es 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Angezeigt ist der Schnitt über alle Fahrten.</p><p><b data-t="fd">Daten:</b> Deutsche Bahn (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, <span data-t="fa">aufbereitet</span>) <span data-t="fv">über</span> <a href="https://github.com/piebro/deutsche-bahn-data">deutsche-bahn-data</a>, <span id="span"></span>. <span data-t="fn">Keine Live-Auskunft, Angaben ohne Gewähr.</span> <a href="https://github.com/vineethmantony/zugspaetze#how-the-numbers-are-made" data-t="fm">Quellen und Methode</a></p><p class="by">© 2026 Vineeth Antony<br><small data-t="indep">Unabhängiges Projekt, kein Angebot der Deutschen Bahn.</small></p></div></footer>
-<script src="lang.js?v=099a38a7"></script><script src="data.js?v=cb126236"></script><script src="history.js?v=11676f63"></script>
+<script src="lang.js?v=772a3ff8"></script><script src="data.js?v=81856ffa"></script><script src="history.js?v=11676f63"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nice=s=>s.replace(/\s*(\([^)]*\))\s*/g,' $1 ').trim(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z]/g,'');
 const alias={munich:'München Hbf',cologne:'Köln Hbf',nuremberg:'Nürnberg Hbf',hanover:'Hannover Hbf',frankfurt:'Frankfurt(Main)Hbf',berlin:'Berlin Hbf',hamburg:'Hamburg Hbf',hambourg:'Hamburg Hbf',francfort:'Frankfurt(Main)Hbf',hanovre:'Hannover Hbf',breme:'Bremen Hbf',mayence:'Mainz Hbf',coblence:'Koblenz Hbf',dresde:'Dresden Hbf',sarrebruck:'Saarbrücken Hbf',fribourg:'Freiburg(Breisgau) Hbf',aixlachapelle:'Aachen Hbf',ratisbonne:'Regensburg Hbf'};
-const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),IDS=['from','to','per','sort','date','by','sure','old'];
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),IDS=['from','to','per','sort','date','by','sure','chg','old'];
 let D;
 // language: ?lang=en in the address, then the last choice, then the browser's language
 const LANGS=['de','en','fr'];let lang,T,WD,WS,MON;
@@ -172,6 +174,29 @@ function when(R,d){const W=R.filter(t=>t.wk),avg=l=>{const n=l.reduce((x,t)=>x+t
 // share of past trips that arrived at most m minutes after the planned time, straight line between the stored steps
 const STEPS=[0,5,10,15,20,30,45,60,90,120];
 const chance=(t,m)=>{const[n,...c]=t.rc;let i=STEPS.findIndex(x=>x>=m);if(i<0)i=9;if(!i||STEPS[i]<=m)return c[i]/n;return(c[i-1]+(c[i]-c[i-1])*(m-STEPS[i-1])/(STEPS[i]-STEPS[i-1]))/n};
+// One change: train A to a station h, then train B. If B is missed, the next trains from h count.
+const run=(t,off,d)=>!d||(t.d??127)>>((((d.getDay()+6)%7-off)%7+7)%7)&1,within=(r,m)=>m<0?0:chance({rc:r},m);
+// chance to reach B: A may be late, B may leave late, a cancelled train is missed. slack = planned minus needed change time
+const got=(ra,rd,slack)=>{if(!rd||rd[0]<20)return within(ra,slack);const[n,...c]=rd;return STEPS.reduce((s,x,k)=>s+(c[k]-(k?c[k-1]:0))/n*within(ra,slack+(k?(x+STEPS[k-1])/2:0)),0)};
+const intime=(j,by)=>{let s=0,q=0;for(const x of j.next){const y=Math.max(q,x.q);s+=(y-q)*within(x.ra,by-x.arr);q=y}return s};
+function changes(a,b,d,min,R){const on=new Map,out=[],ok=(t,i,j)=>!t.x?.some(x=>x[0]===i&&x[1]===j);
+ for(const t of D.trains){if(t.l)continue;const j=t.s.findIndex(s=>s[0]===b);if(j<1||t.s[j][1]==null||!(t.s[j][8]?.[0]>=20))continue;
+  for(let i=0;i<j;i++){const p=t.s[i];if(p[0]===a||p[2]==null||t.s[j][1]<=p[2]||!ok(t,i,j))continue;if(!on.has(p[0]))on.set(p[0],[]);on.get(p[0]).push({t,dep:p[2]%1440,off:Math.floor(p[2]/1440),dur:t.s[j][1]-p[2],rd:p[9],ra:t.s[j][8]})}}
+ for(const t of D.trains){if(t.l)continue;const i=t.s.findIndex(s=>s[0]===a);if(i<0||t.s[i][2]==null)continue;const e=t.s.findIndex(s=>s[0]===b);if(e>i&&ok(t,i,e))continue;
+  const dep=t.s[i][2]%1440;if(!run(t,Math.floor(t.s[i][2]/1440),d))continue;let best=null;
+  for(let j=i+1;j<t.s.length;j++){const s=t.s[j],L=on.get(s[0]);if(!L||s[1]==null||s[1]<=t.s[i][2]||!(s[8]?.[0]>=20)||!ok(t,i,j))continue;
+   const at=dep+s[1]-t.s[i][2];let next=[];
+   for(const c of L){if(c.t===t||c.t.n===t.n)continue;const g=((c.dep-at)%1440+1440)%1440;if(g<min||g>240)continue;const abs=at+g,z=Math.floor(abs/1440);
+    if(run(c.t,c.off,d&&new Date(d.getFullYear(),d.getMonth(),d.getDate()+z)))next.push({n:c.t.n,g,dep:abs,arr:abs+c.dur,rd:c.rd,ra:c.ra})}
+   next.sort((x,y)=>y.dep-x.dep||x.arr-y.arr);let lo=1e9;next=next.filter(x=>x.arr<lo&&(lo=x.arr,1)).reverse().slice(0,6);if(!next.length)continue;
+   for(const x of next)x.q=got(s[8],x.rd,x.g-min);
+   const f=next[0],score=f.arr+(1-f.q)*((next[1]?.arr??f.arr+240)-f.arr);if(!best||score<best.score)best={n:t.n,dep,at,h:s[0],next,score,arr:f.arr,q:f.q,dur:f.arr-dep}}
+  if(best)out.push(best)}
+ // keep a connection only if nothing leaves later (or at the same time) and arrives earlier
+ const dir=R.map(t=>({dep:t.dep,arr:t.dep+t.dur}));
+ return out.filter(x=>!dir.some(y=>y.dep>=x.dep&&y.arr<=x.arr)&&!out.some(y=>y!==x&&y.dep>=x.dep&&y.score<=x.score&&(y.dep>x.dep||y.score<x.score||out.indexOf(y)<out.indexOf(x)))).sort((x,y)=>x.dep-y.dep)}
+const route=j=>{const f=j.next[0],o=j.next[1],h=esc(nice(D.stations[j.h]));return`<ul class="via"><li>${T.leg(esc(j.n),hm(j.dep%1440),hm(j.at%1440),h)}</li><li>${T.leg2(esc(f.n),hm(f.dep%1440),hm(f.arr%1440),f.g)}</li></ul><p class="nt">${o?T.planB(esc(o.n),hm(o.dep%1440),hm(o.arr%1440)):T.noB}</p>`};
+const cards=(J,h)=>{const l=`<p class="nt">${T.chP}</p>`+J.map(j=>`<article class="t j"><div><strong>${hm(j.dep)} – ${hm(j.arr%1440)}${j.arr>=1440?' +1':''}</strong><small>${T.dur(Math.floor(j.dur/60),j.dur%60)}</small></div><div class="avg">${pc(j.q)}<br><span>${T.conn}</span></div><div class="bw">${route(j)}</div></article>`).join('');$('chg1').innerHTML=!J.length?'':h?`<details><summary>${T.chH} (${J.length})</summary>${l}</details>`:`<h2>${T.chN}</h2>${l}`};
 // the train face: 0 awake ... 4 asleep, same steps as the calendar colours
 const tired=n=>n<8?0:n<12?1:n<16?2:n<25?3:4;
 const face=(v,k)=>{const eye=x=>`<circle cx="${x}" cy="35" r="6" fill="#fff"/><circle cx="${x+(v?1:0)}" cy="${v?37:35.5}" r="3" fill="#17284d"/><g clip-path="url(#${k}${x})"><g class="lid" style="--l:${[-12,-8.5,-6,-4,0][v]}px"><rect x="${x-6.5}" y="28.500" width="13" height="13" fill="#6f9fd6"/></g></g>`,
@@ -180,26 +205,27 @@ const face=(v,k)=>{const eye=x=>`<circle cx="${x}" cy="35" r="6" fill="#fff"/><c
 let mood=null;const setMood=v=>{if(v!==mood){mood=v;$('logo').innerHTML=face(v,'h')}};
 // moving the slider only redraws the answer
 let last=[],bars0={};const place=m=>Math.min(1,Math.max(0,(m-240)/1195));
-function must(R){last=R;const v=$('by').value;$('must').hidden=!R.some(t=>t.rc);if($('must').hidden){setMood(2);return}
+function must(R,J=[]){last=[R,J];const v=$('by').value;$('must').hidden=!R.some(t=>t.rc)&&!J.length;if($('must').hidden){setMood(2);return}
  if(!/^\d\d:\d\d$/.test(v)){$('ans').innerHTML=`<p>${T.needTime}</p>`;return}
  const now=+v.slice(0,2)*60+ +v.slice(3),S=$('bys');S.value=now;S.setAttribute('aria-valuetext',v);S.style.setProperty('--p',place(now)*100+'%');
- const by=+v.slice(0,2)*60+ +v.slice(3),want=+$('sure').value/100-.005,A=R.filter(t=>t.rc&&t.rc[0]>=20&&t.arr-t.dur===t.dep+t.off*1440&&Math.floor(t.arr/1440)===t.off).map(t=>({...t,gap:by-t.arr%1440})),Q=A.filter(t=>t.gap>=0).map(t=>({...t,p:chance(t,t.gap)})).sort((x,y)=>y.dep-x.dep);
+ const by=+v.slice(0,2)*60+ +v.slice(3),want=+$('sure').value/100-.005,A=R.filter(t=>t.rc&&t.rc[0]>=20&&t.arr-t.dur===t.dep+t.off*1440&&Math.floor(t.arr/1440)===t.off).map(t=>({...t,gap:by-t.arr%1440})).concat(J.filter(j=>j.arr<1440&&(j.dep>=240||by<720)).map(j=>({n:j.n,dep:j.dep,arr:j.arr,gap:by-j.arr,j}))),Q=A.filter(t=>t.gap>=0).map(t=>({...t,p:t.j?intime(t.j,by):chance(t,t.gap)})).sort((x,y)=>y.dep-x.dep);
  const dots=c=>$('dots').innerHTML=A.filter(t=>t.arr%1440>=240).map(t=>`<i${c&&t.n===c.n&&t.dep===c.dep?' class="pick"':''} style="left:${place(t.arr%1440)*100}%"></i>`).join('');
  if(!Q.length){dots();setMood(2);$('ans').innerHTML=`<div><p id="v">${T.none}</p><p>${T.noneP(v)}</p></div>`;return}
- const ok=Q.find(t=>t.p>=want),c=ok||[...Q].sort((x,y)=>y.p-x.p)[0],k=Q.indexOf(c),show=Q.slice(Math.max(0,Math.min(k-3,Q.length-5)),Math.max(5,k+2)),n=c.rc[0],hit=Math.round(c.p*n),next=Q[k-1],dl=Math.round(c.exp);dots(c);setMood(tired(dl));
- const row=t=>`<div class="${t===c?'pick':''}"><b>${hm(t.dep)} – ${hm(t.arr)}</b><u><i data-n="${esc(t.n)}" data-w="${t.p*100}" style="width:${bars0[t.n]??t.p*100}%"></i></u><strong>${pc(t.p)}</strong><span class="nt">${esc(t.n)}, ${T.gap(t.gap)}</span></div>`;
- $('ans').innerHTML=`<div><div class="mood">${face(tired(dl),'m')}<p>${T.mood(esc(c.n),dl)}</p></div><p id="v">${ok?T.take(esc(c.n),hm(c.dep)):T.unsure}</p><p>${ok?'':T.best(esc(c.n),hm(c.dep))+' '}${T.hit(hit,n,v)}</p>${ok&&next?`<p>${T.later(hm(next.dep),pc(next.p))}</p>`:ok?'':`<p>${T.early}</p>`}<p class="nt">${T.walk}</p></div><div class="lad">${show.map(row).join('')}</div>`;
+ const ok=Q.find(t=>t.p>=want),c=ok||[...Q].sort((x,y)=>y.p-x.p)[0],k=Q.indexOf(c),show=Q.slice(Math.max(0,Math.min(k-3,Q.length-5)),Math.max(5,k+2)),n=c.j?0:c.rc[0],hit=Math.round(c.p*n),next=Q[k-1],dl=Math.round(c.exp),lv=c.j?[.95,.88,.78,.65].filter(x=>c.j.q<x).length:tired(dl);dots(c);setMood(lv);
+ const row=t=>`<div class="${t===c?'pick':''}"><b>${hm(t.dep)} – ${hm(t.arr)}</b><u><i data-n="${esc(t.n)}${t.dep}" data-w="${t.p*100}" style="width:${bars0[t.n+t.dep]??t.p*100}%"></i></u><strong>${pc(t.p)}</strong><span class="nt">${t.j?T.two2(esc(t.n),esc(t.j.next[0].n),esc(nice(D.stations[t.j.h]))):esc(t.n)+", "+T.gap(t.gap)}</span></div>`;
+ $('ans').innerHTML=`<div><div class="mood">${face(lv,'m')}<p>${c.j?T.mCatch(esc(nice(D.stations[c.j.h])),pc(c.j.q)):T.mood(esc(c.n),dl)}</p></div><p id="v">${ok?T.take(esc(c.n),hm(c.dep)):T.unsure}</p><p>${ok?'':T.best(esc(c.n),hm(c.dep))+' '}${c.j?T.chance(pc(c.p),v):T.hit(hit,n,v)}</p>${c.j?route(c.j):''}${ok&&next?`<p>${T.later(hm(next.dep),pc(next.p))}</p>`:ok?'':`<p>${T.early}</p>`}<p class="nt">${T.walk}</p></div><div class="lad">${show.map(row).join('')}</div>`;
  const I=[...$('ans').querySelectorAll('[data-w]')];$('ans').offsetWidth;bars0={};for(const e of I){e.style.width=e.dataset.w+'%';bars0[e.dataset.n]=e.dataset.w}}
-function draw(){const a=find($('from').value),b=find($('to').value),S=D.stations;long(b);$('must').hidden=true;$('cal').hidden=$('flt').hidden=a<0||b<0||a===b;$('hubs').innerHTML='';$('list').innerHTML='';$('key').hidden=true;
+function draw(){const a=find($('from').value),b=find($('to').value),S=D.stations;long(b);$('must').hidden=true;$('cal').hidden=$('flt').hidden=a<0||b<0||a===b;$('hubs').innerHTML='';$('list').innerHTML='';$('chg1').innerHTML='';$('key').hidden=true;
  if(a<0||b<0||a===b){$('sum').textContent=a===b&&a>=0?T.two:T.pick;return}
  let R=pairs(a,b),cur=R.filter(t=>!t.old),gone=0;if(!$('old').checked&&cur.length){R=cur}else gone=!cur.length&&R.length;
  estimate(R,day());if(R.length){trip={a,b,wk:R.map(t=>t.wk).filter(Boolean)};calendar();when(R,day())}else $('cal').hidden=true;
- if(!R.length){const H=S.map((_,h)=>h===a||h===b?null:{h,n:Math.min(pairs(a,h).length,pairs(h,b).length)}).filter(x=>x&&x.n).sort((x,y)=>y.n-x.n).slice(0,6);
+ const mc=+$('chg').value;
+ if(!R.length){const J=mc?changes(a,b,day(),mc,[]):[];if(J.length){$('flt').hidden=true;$('sum').textContent=T.nodir(nice(S[a]),nice(S[b]));must([],J);cards(J,0);return}setMood(2);const H=S.map((_,h)=>h===a||h===b?null:{h,n:Math.min(pairs(a,h).length,pairs(h,b).length)}).filter(x=>x&&x.n).sort((x,y)=>y.n-x.n).slice(0,6);
   $('sum').textContent=T.nodirect(nice(S[a]),nice(S[b]))+(H.length?' '+T.change:'');
   $('hubs').innerHTML=H.map(x=>`<button type="button" data-h="${x.h}">${esc(nice(S[x.h]))}</button>`).join('');return}
  const dt=day();let not=0;$('dl').textContent=T.date+(dt?' ('+WD[(dt.getDay()+6)%7]+')':'');
  if(dt){const y=R.filter(t=>t.old||runs(t,dt));if(y.some(t=>!t.old)||gone){not=R.length-y.length;R=y}else if(!gone){not=-1}}
- must(R);
+ const J=mc&&!gone&&R.length<8?changes(a,b,dt,mc,R):[];must(R,J);cards(J,1);
  const o=$('sort').value,few=t=>t.c<15,by={dep:(x,y)=>x.dep-y.dep,low:(x,y)=>few(x)-few(y)||x.exp-y.exp,refund:(x,y)=>few(x)-few(y)||back(y)-back(x),flex:(x,y)=>few(x)-few(y)||y.late-x.late}[o];R.sort(by);
  const G=R.filter(t=>!few(t)&&(!t.old||gone));
  if(G.length>1){const l=[...G].sort((x,y)=>x.exp-y.exp),A=l[0],Z=l.at(-1),m=[...G].sort((x,y)=>back(y)-back(x))[0];
@@ -222,7 +248,7 @@ document.addEventListener('click',e=>{if(!$('lang').contains(e.target))menu(0)})
 $('lang').addEventListener('keydown',e=>{if(e.key==='Escape'){menu(0);$('lb').focus()}const B=[...$('lm').querySelectorAll('button')],k=B.indexOf(document.activeElement);if(k>=0&&/Arrow(Up|Down)/.test(e.key)){e.preventDefault();B[(k+(e.key==='ArrowDown'?1:2))%3].focus()}});
 $('date').min=iso(plus(0));$('date').max=LAST;if(!day())$('date').value=iso(plus(1));
 $('f').addEventListener('input',()=>setTimeout(go));for(const i of['g','flt'])$(i).addEventListener('input',go);
-let raf=0;$('bys').addEventListener('input',()=>{$('by').value=hm(+$('bys').value);cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>must(last))});$('bys').addEventListener('change',()=>{try{localStorage.setItem('tdf',JSON.stringify(state()))}catch{}});
+let raf=0;$('bys').addEventListener('input',()=>{$('by').value=hm(+$('bys').value);cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>must(...last))});$('bys').addEventListener('change',()=>{try{localStorage.setItem('tdf',JSON.stringify(state()))}catch{}});
 $('f').addEventListener('submit',e=>{e.preventDefault();go();document.activeElement?.blur();const t=['must','cal','sum'].map($).find(x=>!x.hidden);t?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
 // station picker: everything on click, filtered while typing; destinations with a direct train come first
 const live=()=>{if(!D.live){const c=new Set;for(const t of D.trains)if(!t.l)for(const x of t.s)c.add(x[0]);D.live=[...c].sort((a,b)=>nice(D.stations[a]).localeCompare(nice(D.stations[b]),'de'))}return D.live};

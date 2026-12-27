@@ -31,6 +31,7 @@ After a timetable change, update `NEW` in `tools/build_data.py` and `LAST` in `i
 
 ## How the numbers are made
 
+- Connections with one change: the past arrival delays of the first train and the past departure delays of the second give the chance of making the change (with the chosen minimum time). A missed train counts with up to five later ones within 4 hours. A cancelled first train counts as not arrived. Tested on about 42,000 journeys in September 2026 with earlier data only: where 85% was predicted, 85% of the changes worked.
 - About 7 million stops of long-distance trains since 1 July 2024: about 100 larger stations at first, all stations since November 2025. Hours in which the archive has no records are missing; in early December 2026 these are many.
 - The source partly stores "0 minutes late" when a live report is missing. Hours full of exact zeros and trips with four or more stops that are all exact zeros are left out.
 - A train's history counts only while it kept the same number and ran within 45 minutes of its latest known time. Early arrivals count as 0 minutes. Cancelled trips are counted separately.
