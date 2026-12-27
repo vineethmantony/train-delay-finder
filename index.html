@@ -66,7 +66,7 @@ details{grid-column:1/-1}summary{cursor:pointer;font-size:16px;font-weight:600;m
 #ans{display:grid;grid-template-columns:1fr 1.1fr;gap:26px 48px;margin-top:26px;align-items:start}#v{font-size:clamp(28px,4vw,42px);font-weight:700;line-height:1.08;margin-bottom:10px}#ans p+p{margin-top:10px}
 .lad{display:grid;gap:14px}.lad div{display:grid;grid-template-columns:132px 1fr 62px;gap:2px 12px;align-items:center}.lad b{font-weight:600;font-size:18px}.lad .nt{grid-column:1/-1}.lad u{display:block;height:22px;border-radius:3px;background:var(--line);overflow:hidden}.lad u i{display:block;height:100%;background:var(--b)}.lad .pick u i{background:var(--sign)}.lad strong{text-align:right;font-size:18px}
 .via{list-style:none;margin:12px 0 0;padding:0 0 0 20px;border-left:4px solid var(--line)}.via li{position:relative;padding:3px 0}.via li::before{content:"";position:absolute;left:-28px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--sign)}.via b{font-weight:600}.j{align-items:start}.j .bw{grid-column:3/-1}.j .via{margin-top:0}@media(max-width:820px){.j .bw{grid-column:1/-1}}
-#chg1 h2{font-size:30px;line-height:1.15;padding-top:26px}#chg1 details{border-top:1px solid var(--line)}#chg1 summary{font-size:20px;min-height:60px}#chg1 p.nt{margin:4px 0 14px;max-width:66ch}
+#chg1 h2{font-size:30px;line-height:1.15;padding-top:26px}#chg1 details{border:solid var(--line);border-width:1px 0;margin:8px 0 6px}#chg1:not(:empty){margin-bottom:20px}#chg1 summary{font-size:20px;min-height:60px}#chg1 p.nt{margin:4px 0 14px;max-width:66ch}
 .nt{font-size:15px;color:var(--dim)}
 @media(max-width:820px){#ans{grid-template-columns:1fr}}@media(max-width:600px){.ask{grid-template-columns:1fr 1fr}.ask label:nth-child(3){grid-column:1/-1}}@media(max-width:400px){.ask{grid-template-columns:1fr}.lad div{grid-template-columns:118px 1fr 56px}}
 </style>
@@ -91,7 +91,7 @@ details{grid-column:1/-1}summary{cursor:pointer;font-size:16px;font-weight:600;m
 <div id="wh"></div></div></section>
 <main class="w"><p id="sum" aria-live="polite" data-t="loading">Verspätungsdaten werden geladen …</p><div id="hubs"></div>
 <div class="opt" id="flt" hidden><label><span data-t="per">Zeitraum der Daten</span><select id="per"><option value="0" data-t="per0">Alle Daten seit Juli 2024</option><option value="1" data-t="per1">Letzte 12 Monate</option><option value="2" data-t="per2">Letzte 90 Tage</option></select></label><label><span data-t="sort">Sortieren nach</span><select id="sort"><option value="dep" data-t="dep">Abfahrtszeit</option><option value="low" data-t="low">Geringste Verspätung zuerst</option><option value="refund" data-t="refund">Höchste Entschädigung zuerst</option><option value="flex" data-t="flex">Am häufigsten 20+ Min. zu spät zuerst</option></select></label><label class="ck"><input id="old" type="checkbox"><span data-t="old">Auch Züge zeigen, die seit dem Fahrplanwechsel am 13. Dezember 2026 nicht mehr erfasst wurden</span></label></div>
-<div class="key" id="key" hidden><span><i style="background:var(--a)"></i><span data-t="k1">unter 6 Min.</span></span><span><i style="background:var(--b)"></i>6–19</span><span><i style="background:var(--c)"></i>20–59</span><span><i style="background:var(--d)"></i><span data-t="k4">60 oder mehr</span></span></div><div id="list"></div><section id="chg1"></section></main>
+<section id="chg1"></section><div class="key" id="key" hidden><span><i style="background:var(--a)"></i><span data-t="k1">unter 6 Min.</span></span><span><i style="background:var(--b)"></i>6–19</span><span><i style="background:var(--c)"></i>20–59</span><span><i style="background:var(--d)"></i><span data-t="k4">60 oder mehr</span></span></div><div id="list"></div></main>
 <style>
 #long{padding-top:44px}#long h2{font-size:30px;line-height:1.15;max-width:26ch}#long>p{margin:8px 0 26px;max-width:66ch}
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:34px 48px}.lg h3{margin:0 0 10px;font-size:18px}
@@ -107,7 +107,7 @@ footer .w{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px}footer h2{fon
 @media(max-width:700px){footer .w{grid-template-columns:1fr}}
 </style>
 <footer><div class="w"><p data-h="f1"><b>Entschädigung:</b> Ab 60 Minuten Verspätung am Ziel gibt es 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Angezeigt ist der Schnitt über alle Fahrten.</p><p><b data-t="fd">Daten:</b> Deutsche Bahn (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, <span data-t="fa">aufbereitet</span>) <span data-t="fv">über</span> <a href="https://github.com/piebro/deutsche-bahn-data">deutsche-bahn-data</a>, <span id="span"></span>. <span data-t="fn">Keine Live-Auskunft, Angaben ohne Gewähr.</span> <a href="https://github.com/vineethmantony/zugspaetze#how-the-numbers-are-made" data-t="fm">Quellen und Methode</a></p><p class="by">© 2026 Vineeth Antony<br><small data-t="indep">Unabhängiges Projekt, kein Angebot der Deutschen Bahn.</small></p></div></footer>
-<script src="lang.js?v=49a41098"></script><script src="data.js?v=42d3af3c"></script><script src="history.js?v=11676f63"></script>
+<script src="lang.js?v=783f36a4"></script><script src="data.js?v=42d3af3c"></script><script src="history.js?v=11676f63"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nice=s=>s.replace(/\s*(\([^)]*\))\s*/g,' $1 ').trim(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z]/g,'');
@@ -227,7 +227,7 @@ function draw(){const a=find($('from').value),b=find($('to').value),S=D.stations
   $('hubs').innerHTML=H.map(x=>`<button type="button" data-h="${x.h}">${esc(nice(S[x.h]))}</button>`).join('');return}
  const dt=day();let not=0;$('dl').textContent=T.date+(dt?' ('+WD[(dt.getDay()+6)%7]+')':'');
  if(dt){const y=R.filter(t=>t.old||runs(t,dt));if(y.some(t=>!t.old)||gone){not=R.length-y.length;R=y}else if(!gone){not=-1}}
- const J=mc&&!gone&&R.length<8?changes(a,b,dt,mc,R):[];must(R,J);cards(J,1);
+ const J=mc&&!gone?changes(a,b,dt,mc,R):[],many=R.length>=8;must(R,many?[]:J);cards(J,1);if(mc&&!gone)$('chg1').insertAdjacentHTML('beforeend',J.length?(many?`<p class="nt">${T.manyP}</p>`:''):`<p class="nt">${T.noChg}</p>`);
  const o=$('sort').value,few=t=>t.c<15,by={dep:(x,y)=>x.dep-y.dep,low:(x,y)=>few(x)-few(y)||x.exp-y.exp,refund:(x,y)=>few(x)-few(y)||back(y)-back(x),flex:(x,y)=>few(x)-few(y)||y.late-x.late}[o];R.sort(by);
  const G=R.filter(t=>!few(t)&&(!t.old||gone));
  if(G.length>1){const l=[...G].sort((x,y)=>x.exp-y.exp),A=l[0],Z=l.at(-1),m=[...G].sort((x,y)=>back(y)-back(x))[0];
