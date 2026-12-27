@@ -13,4 +13,10 @@ with sync_playwright() as p:
             for s in g.locator('.fold:visible > summary').all(): s.click()
             if not (g.locator('#list > *').count() or g.locator('#chg1 article').first.is_visible()): bad.append(f'{l} {w}: no connections with a change')
             if g.evaluate('document.documentElement.scrollWidth') > w: bad.append(f'{l} {w}: too wide')
+    g = b.new_page(viewport={'width': 360, 'height': 800}); g.on('pageerror', lambda e: bad.append(f'route page: {e}'))
+    for f in ('index', 'muenchen-hamburg'):
+        g.goto('file://'+os.path.abspath(f'strecke/{f}.html')); g.wait_for_timeout(200)
+        if g.evaluate('document.documentElement.scrollWidth') > 360: bad.append(f'{f}: too wide')
+    g.goto(url+'#von=Köln Hbf&nach=München Hbf'); g.wait_for_timeout(1500)
+    if g.input_value('#from') != 'Köln Hbf' or g.input_value('#to') != 'München Hbf': bad.append('link from a route page does not fill in the route')
 print(bad or 'page works'); sys.exit(bool(bad))

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zugspaetze.de/sitemap.xml

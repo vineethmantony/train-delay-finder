@@ -32,6 +32,7 @@ jobs:
             python tools/build_data.py 'in/*.parquet' data.js "$T"
             python tools/accuracy.py 'in/*.parquet' "$T"
             python tools/publish_check.py "$T"
+            python tools/build_pages.py
             python tools/page_test.py
           } 2>&1 | tee run.log
       - name: Publish
@@ -41,7 +42,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           tail -n 25 run.log > tools/last_run.txt
-          git add -A data.js old.js days history.js index.html tools/last_run.txt
+          git add -A data.js old.js days history.js index.html strecke sitemap.xml tools/last_run.txt
           git diff --cached --quiet && exit 0
           git commit -qm "Data until $(date -u -d yesterday +%F)"
           git push

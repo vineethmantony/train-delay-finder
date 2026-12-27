@@ -1,5 +1,6 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zugspätze – der Gipfel der Verspätung</title><link rel="icon" href="favicon-32.png?v=3" sizes="32x32"><link rel="icon" href="favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png?v=3">
-<meta name="description" content="Zugspätze zeigt, welchen Zug du nehmen musst, um wirklich rechtzeitig anzukommen, und wie unpünktlich direkte Fernzüge in Deutschland sind.">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zugspätze: Welcher ICE ist wirklich pünktlich?</title><link rel="icon" href="favicon-32.png?v=3" sizes="32x32"><link rel="icon" href="favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png?v=3">
+<meta name="description" content="Welcher ICE ist wirklich pünktlich? Zugspätze zeigt dir, welchen Zug du nehmen musst, um rechtzeitig anzukommen. Kostenlos, mit echten Verspätungsdaten seit 2024.">
+<link rel="canonical" href="https://zugspaetze.de/"><meta property="og:title" content="Zugspätze – der Gipfel der Verspätung"><meta property="og:description" content="Welchen Zug musst du nehmen, um wirklich rechtzeitig anzukommen?"><meta property="og:url" content="https://zugspaetze.de/"><meta property="og:type" content="website"><meta property="og:image" content="https://zugspaetze.de/vorschau.png"><meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
@@ -106,8 +107,8 @@ footer{background:var(--foot);color:#fff;margin-top:36px;padding:32px 0 40px}
 footer .w{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px}footer h2{font-size:22px;line-height:1.2;margin-bottom:8px}footer p{font-size:15px}footer .by small{font-size:15px;font-weight:400}footer .by{grid-column:1/-1;border-top:1px solid #5a6270;padding-top:20px;font-weight:600}
 @media(max-width:700px){footer .w{grid-template-columns:1fr}}
 </style>
-<footer><div class="w"><p data-h="f1"><b>Entschädigung:</b> Ab 60 Minuten Verspätung am Ziel gibt es 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Angezeigt ist der Schnitt über alle Fahrten.</p><p><b data-t="fd">Daten:</b> Deutsche Bahn (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, <span data-t="fa">aufbereitet</span>) <span data-t="fv">über</span> <a href="https://github.com/piebro/deutsche-bahn-data">deutsche-bahn-data</a>, <span id="span"></span>. <span data-t="fn">Keine Live-Auskunft, Angaben ohne Gewähr.</span></p><p class="by">© 2026 Vineeth Antony<br><small data-t="indep">Unabhängiges Projekt, kein Angebot der Deutschen Bahn.</small><br><a href="impressum.html" id="lg" data-t="legal">Impressum und Datenschutz</a></p></div></footer>
-<script src="lang.js?v=8247c618"></script><script src="data.js?v=42d3af3c"></script><script src="history.js?v=11676f63"></script>
+<footer><div class="w"><p data-h="f1"><b>Entschädigung:</b> Ab 60 Minuten Verspätung am Ziel gibt es 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Angezeigt ist der Schnitt über alle Fahrten.</p><p><b data-t="fd">Daten:</b> Deutsche Bahn (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, <span data-t="fa">aufbereitet</span>) <span data-t="fv">über</span> <a href="https://github.com/piebro/deutsche-bahn-data">deutsche-bahn-data</a>, <span id="span"></span>. <span data-t="fn">Keine Live-Auskunft, Angaben ohne Gewähr.</span></p><p class="by">© 2026 Vineeth Antony<br><small data-t="indep">Unabhängiges Projekt, kein Angebot der Deutschen Bahn.</small><br><a href="strecke/" data-t="routes">Pünktlichkeit nach Strecke</a> · <a href="impressum.html" id="lg" data-t="legal">Impressum und Datenschutz</a></p></div></footer>
+<script src="lang.js?v=f1d8c09a"></script><script src="data.js?v=42d3af3c"></script><script src="history.js?v=11676f63"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nice=s=>s.replace(/\s*(\([^)]*\))\s*/g,' $1 ').trim(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z]/g,'');
@@ -259,6 +260,8 @@ const go=()=>{try{localStorage.setItem('tdf',JSON.stringify(state()))}catch{}if(
 let sv={};try{sv=JSON.parse(localStorage.getItem('tdf'))||{}}catch{}
 $('from').value='Berlin Hbf';$('to').value='Frankfurt (Main) Hbf';
 const put=s=>{for(const i of IDS)if(s?.[i]!=null)i==='old'?$(i).checked=s[i]:$(i).value=s[i]};put(sv);
+// links from the route pages: #von=…&nach=…
+const jump=()=>{const h=new URLSearchParams(location.hash.slice(1)),a=h.get('von'),b=h.get('nach');if(!a||!b)return 0;$('from').value=nice(a);$('to').value=nice(b);return 1};jump();addEventListener('hashchange',()=>{if(jump())go()});
 setLang(pickLang());
 const menu=o=>{$('lm').hidden=!o;$('lb').setAttribute('aria-expanded',o);if(o)$('lm').querySelector('[aria-current]').focus()};
 $('lb').onclick=()=>menu($('lm').hidden);$('lm').onclick=e=>{const l=e.target.closest('button')?.dataset.l;if(l){try{localStorage.setItem('tdf-lang',l)}catch{}setLang(l);menu(0);$('lb').focus()}};
