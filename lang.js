@@ -8,7 +8,7 @@ calH:'Wann ist deine Strecke pünktlicher?',calP:'Verspätung im Schnitt, in Min
 loading:'Verspätungsdaten werden geladen …',per:'Zeitraum der Daten',per0:'Alle Daten seit Juli 2024',per1:'Letzte 12 Monate',per2:'Letzte 90 Tage',sort:'Sortieren nach',dep:'Abfahrtszeit',low:'Geringste Verspätung zuerst',refund:'Höchste Entschädigung zuerst',flex:'Am häufigsten 20+ Min. zu spät zuerst',old:'Auch Züge zeigen, die seit dem Fahrplanwechsel am 13. Dezember 2026 nicht mehr erfasst wurden',
 k1:'unter 6 Min.',k4:'60 oder mehr',longP:'Pünktliche Fernzüge in Prozent (weniger als 6 Minuten Verspätung).',
 f1:'<b>Entschädigung:</b> Ab 60 Minuten Verspätung am Ziel gibt es 25 % des Fahrpreises zurück, ab 120 Minuten 50 %. Angezeigt ist der Schnitt über alle Fahrten.',
-fd:'Daten:',fa:'aufbereitet',fv:'über',fn:'Keine Live-Auskunft, Angaben ohne Gewähr.',legal:'Rechtliches und Datenschutz',indep:'Unabhängiges Projekt, kein Angebot der Deutschen Bahn.',
+fd:'Daten:',fa:'aufbereitet',fv:'über',fn:'Keine Live-Auskunft, Angaben ohne Gewähr.',legal:'Impressum und Datenschutz',indep:'Unabhängiges Projekt, kein Angebot der Deutschen Bahn.',
 span:(a,b)=>`${a} bis ${b}`,failed:'Die Verspätungsdaten konnten nicht geladen werden. Lade die Seite neu.',
 min:n=>`${n}\u00a0Min.`,mins:n=>`${n} Minuten`,dur:(h,m)=>`${h} Std. ${m} Min.`,
 mbm:'Monat für Monat',worst:(m)=>`Durchschnittliche Verspätung pro Monat. Schlechtester Monat: ${m}.`,few:'zu wenige Daten',
