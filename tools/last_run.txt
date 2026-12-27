@@ -1,5 +1,3 @@
-2026-12-27_hour_07_08_09_10_11_12 38150 answers 3125 plan 4356 changes
-2026-12-27_hour_13 10900 answers 567 plan 5044 changes
 since 2026-12-01 192246 stops, reported 167153
 rows 7194230 skipped 16068
 2438 trains 321 stations old 1425 rows 7178162
@@ -10,4 +8,5 @@ shown vs arrived in time [(0, 1098994, 35.3, 34.2), (50, 1604438, 61.0, 58.3), (
 per month [('2026-06-01', 1573008, 78.6, 72.1), ('2026-07-01', 1490072, 77.2, 73.5), ('2026-08-01', 1551752, 76.9, 75.4), ('2026-09-01', 1711600, 75.8, 75.0), ('2026-10-01', 1655072, 76.3, 78.6), ('2026-11-01', 1590344, 76.2, 77.3)]
 90 to 95% group off by 1.1
 until 2026-12-26 stops 7178162 -> 7178162 trains 1013 -> 1013 stations 321 -> 321
+150 route pages; best ('Dresden', 'Leipzig') 79 % worst ('Berlin', 'Köln') 12 %
 page works
