@@ -16,7 +16,7 @@ Upload everything in this folder to any static web host, such as your own web sp
 - `old.js`: the same for trains that no longer run, loaded only when needed
 - `history.js`: yearly punctuality per station since 2015 and for Germany since 2010
 - `fonts/`: Barlow (SIL Open Font License)
-- `logo.svg`, `favicon.svg`, `favicon-32.png`, `icon-180.png`: logo and icons
+- `logo.svg`, `favicon.svg`, `favicon-48.png`, `favicon-192.png`, `favicon.ico`, `icon-180.png`: logo and icons
 - `tools/`: scripts for the daily update
 
 ## Update the data

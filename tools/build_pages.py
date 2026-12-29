@@ -45,8 +45,8 @@ routes = {(a, b): r for _, a, b, r in sorted(routes, key=lambda x: -x[0])[:150]}
 def frame(title, desc, path, body):
     u = BASE+path; up = '../' if '/' in path else ''
     return f'''<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{u}">
-<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{u}"><meta property="og:type" content="website"><meta property="og:image" content="{BASE}vorschau.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{up}favicon-32.png?v=3" sizes="32x32"><link rel="icon" href="{up}favicon.svg?v=3" type="image/svg+xml"><link rel="stylesheet" href="{up}strecke.css"></head><body>
+<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{u}"><meta property="og:type" content="website"><meta property="og:image" content="{BASE}vorschau.png?v=2"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{up}favicon-48.png?v=4" sizes="48x48"><link rel="icon" href="{up}favicon-192.png?v=4" sizes="192x192"><link rel="icon" href="{up}favicon.svg?v=4" type="image/svg+xml"><link rel="stylesheet" href="{up}strecke.css"></head><body>
 <header><div class="w"><a href="{up or './'}"><b>Zugspätze</b></a></div></header><main class="w">
 {body}</main><footer><div class="w"><p>Daten: Deutsche Bahn (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, aufbereitet) über <a href="https://github.com/piebro/deutsche-bahn-data">deutsche-bahn-data</a>, Stand {day(data['to'])}. Schätzung aus vergangenen Fahrten, keine Live-Auskunft, Angaben ohne Gewähr. Prüfe deine Verbindung vor der Reise bei der Bahn.</p>
 <p>© 2026 Vineeth Antony. Unabhängiges Projekt, kein Angebot der Deutschen Bahn. <a href="{up}impressum.html">Impressum und Datenschutz</a></p></div></footer>
