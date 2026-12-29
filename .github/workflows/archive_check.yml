@@ -1,0 +1,21 @@
+name: Check old data
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q duckdb pyarrow
+      - {uses: actions/cache/restore@v4, with: {path: archive, key: archive-2021-x, restore-keys: archive-2021-}}
+      - {uses: actions/cache/restore@v4, with: {path: archive, key: archive-2022-x, restore-keys: archive-2022-}}
+      - {uses: actions/cache/restore@v4, with: {path: archive, key: archive-2023-x, restore-keys: archive-2023-}}
+      - {uses: actions/cache/restore@v4, with: {path: archive, key: archive-2024-x, restore-keys: archive-2024-}}
+      - {uses: actions/cache/restore@v4, with: {path: archive, key: archive-2025-x, restore-keys: archive-2025-}}
+      - {uses: actions/cache/restore@v4, with: {path: cache, key: stops-x, restore-keys: stops-}}
+      - name: Check
+        run: ls -la archive cache | head -50 && python tools/archive_check.py archive cache
