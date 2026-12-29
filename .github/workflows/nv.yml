@@ -1,0 +1,20 @@
+name: Regional trains
+on:
+  workflow_dispatch:
+    inputs:
+      step: {description: look or build, default: build, required: true}
+permissions:
+  contents: write
+concurrency: nv
+jobs:
+  nv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env: {STEP: "${{ inputs.step }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q duckdb pyarrow
+      - if: inputs.step == 'look'
+        run: df -h . /mnt; free -g; python tools/nv_look.py
