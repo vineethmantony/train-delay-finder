@@ -1,4 +1,4 @@
-"""Punctuality per route and year. 2022 to 2025 from the Bahn-Vorhersage archive (ODbL), 2026 from the current source.
+"""Punctuality per route and year. 2022 to 2024 from the Bahn-Vorhersage archive (ODbL), 2025 and 2026 from the current source.
 Usage: trend.py <archive folder> <folder with month-*.parquet> (needs stops.json from archive_check.py). Writes tools/trend.json"""
 import duckdb, json, sys
 import pyarrow as pa
@@ -21,9 +21,10 @@ def run(t):
 old, new = run('a'), run('b'); O = {(o, d, y): (n, p, m) for o, d, y, n, p, m in old}; N = {(o, d, y): (n, p, m) for o, d, y, n, p, m in new}
 out = {}
 for o, d in sorted({k[:2] for k in O} | {k[:2] for k in N}):
-    v = {}
+    v = {}; p, q = O.get((o, d, 2025)), N.get((o, d, 2025))
+    if not p or not q or abs(p[1]-q[1]) > .04: continue  # the sources must agree where both exist
     for y in range(2022, 2027):
-        r = (N if y == 2026 else O).get((o, d, y))
+        r = (N if y >= 2025 else O).get((o, d, y))
         if r and r[0] >= 300 and r[2] >= 9: v[y] = [r[0], round(100*r[1])]
     if len(v) >= 3: out[f'{o}|{d}'] = v
 json.dump(out, open('tools/trend.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

@@ -28,6 +28,13 @@ def direct(a, b):
     return sorted(out, key=lambda r: r['dep'])
 def mean(rows, f='avg'):
     n = sum(r['trips'] for r in rows); return sum(r['trips']*r[f] for r in rows)/n if n else 0
+TREND = json.load(open('tools/trend.json', encoding='utf-8')) if os.path.exists('tools/trend.json') else {}
+def trend(a, b):
+    v = TREND.get(f'{a}|{b}')
+    if not v: return ''
+    y = sorted(v); p, q = v[y[0]][1], v[y[-1]][1]; d = q-p
+    say = f'Schlechter als {y[0]}: damals {p}\u00a0%, heute {q}\u00a0%' if d <= -3 else f'Besser als {y[0]}: damals {p}\u00a0%, heute {q}\u00a0%' if d >= 3 else f'Kaum verändert seit {y[0]}: damals {p}\u00a0%, heute {q}\u00a0%'
+    return f'<h2>{say}</h2><p class="nt">Fahrten, die höchstens 5 Minuten zu spät ankamen. Ausfälle zählen als verspätet.</p><div class="tr">'+''.join(f'<div><b>{v[k][1]} %</b><i style="height:{max(4, round(1.3*v[k][1]))}px"></i><span>{k}</span></div>' for k in y)+'</div><p class="nt">2022 bis 2024 aus Daten von Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. Alle direkten Züge, auch frühere.</p>'
 routes = []
 for a, (sa, pa) in C.items():
     for b, (sb, pb) in C.items():
@@ -61,6 +68,7 @@ def page(a, b, r):
     if len(parts) > 1 and round(max(parts)[0]) > round(min(parts)[0]): s += f'<li>Züge {min(parts)[1]} sind im Schnitt {round(min(parts)[0])} Min. zu spät, Züge {max(parts)[1]} {round(max(parts)[0])} Min.</li>'
     if len(v) == 7 and round(max(v)[0]) > round(min(v)[0]): s += f'<li>Über alle Daten seit Juli 2024 ist {min(v)[1]} der pünktlichste Tag mit {round(min(v)[0])} Min. Verspätung, {max(v)[1]} der schlechteste mit {round(max(v)[0])} Min.</li>'
     late = max(big, key=lambda x: 1-x['h']); s += f'<li>Mehr als eine Stunde zu spät oder ausgefallen: am häufigsten {E(late["n"])} um {hm(late["dep"])} Uhr, bei {pc(1-late["h"])} der Fahrten.</li>'
+    T.append(trend(a, b))
     T.append(f'<h2>Wann fährst du am besten?</h2><ul>{s}</ul>')
     T.append(f'<h2>Alle direkten Züge von {E(a)} nach {E(b)}</h2><p class="nt">{E(nice(C[a][0]))} bis {E(nice(C[b][0]))}, schnellste Fahrzeit {fast//60} Std. {fast%60} Min. Nicht jeder Zug fährt täglich.</p><div class="scroll"><table><thead><tr><th>Ab</th><th>An</th><th>Zug</th><th>Verspätung im Schnitt</th><th>Höchstens 5 Min. zu spät</th><th>Fahrten</th></tr></thead><tbody>'
       + ''.join(f'<tr><td>{hm(x["dep"])}</td><td>{hm(x["arr"])}</td><td>{E(x["n"])}</td><td>{round(x["avg"])} Min.</td><td><i style="--w:{round(100*x["ok"])}%"></i>{pc(x["ok"])}</td><td>{x["trips"]}</td></tr>' for x in r)+'</tbody></table></div>')
