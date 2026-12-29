@@ -1,7 +1,7 @@
-name: Check old data
+name: Trend per route
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -18,4 +18,7 @@ jobs:
       - {uses: actions/cache/restore@v4, with: {path: archive, key: archive-2025-x, restore-keys: archive-2025-}}
       - {uses: actions/cache/restore@v4, with: {path: cache, key: stops-x, restore-keys: stops-}}
       - name: Check
-        run: ls -la archive cache | head -50 && python tools/archive_check.py archive cache > /dev/null && python tools/archive_value.py archive
+        run: ls -la archive cache | head -50 && python tools/archive_check.py archive cache > /dev/null && python tools/trend.py archive cache
+      - run: |
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/trend.json && (git diff --cached --quiet || git commit -qm 'Punctuality per route and year') && git pull -q --rebase && git push -q
