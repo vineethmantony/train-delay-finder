@@ -18,4 +18,4 @@ jobs:
       - {uses: actions/cache/restore@v4, with: {path: archive, key: archive-2025-x, restore-keys: archive-2025-}}
       - {uses: actions/cache/restore@v4, with: {path: cache, key: stops-x, restore-keys: stops-}}
       - name: Check
-        run: ls -la archive cache | head -50 && python tools/archive_check.py archive cache
+        run: ls -la archive cache | head -50 && python tools/archive_check.py archive cache > /dev/null && python tools/archive_value.py archive
