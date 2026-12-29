@@ -1,7 +1,12 @@
 name: Today
-on: workflow_dispatch
+on:
+  schedule:
+    - cron: '17 1-22 * * *'
+  workflow_dispatch:
 permissions:
   contents: write
+  pages: write
+concurrency: today
 jobs:
   today:
     runs-on: ubuntu-latest
@@ -11,4 +16,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q duckdb
-      - run: python tools/today.py look
+      - run: python tools/today.py
+      - name: Publish
+        run: |
+          git add today.json; git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm "Most delayed trains today"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
+        env: {GH_TOKEN: "${{ github.token }}"}

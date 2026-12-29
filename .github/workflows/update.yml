@@ -45,5 +45,5 @@ jobs:
           git add -A data.js old.js days history.js index.html strecke sitemap.xml tools/last_run.txt
           git diff --cached --quiet && exit 0
           git commit -qm "Data until $(date -u -d yesterday +%F)"
-          git push
+          git pull -q --rebase && git push
           if [ "$GITHUB_REF_NAME" = main ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; fi

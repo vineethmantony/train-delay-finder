@@ -1,4 +1,4 @@
-"""The most delayed trains of today, from the raw answers that have arrived so far. Writes today.json. Usage: today.py [look]"""
+"""The most delayed trains of today, from the raw answers that have arrived so far. Writes today.json. Stops early if there is nothing new."""
 import collections, datetime as D, json, os, re, sys, tempfile, time, urllib.request, xml.etree.ElementTree as ET
 from multiprocessing import Pool
 from zoneinfo import ZoneInfo
@@ -28,10 +28,9 @@ def parse(a):
           a.get('pt') if a is not None else None, a.get('ct') if a is not None else None, a.get('cs') if a is not None else None, d.get('ppth') if d is not None else None))
     return o
 if __name__ == '__main__':
-    look = 'look' in sys.argv; F = [x for d in (day-D.timedelta(days=1), day) for x in ls(d) if x['path'].endswith('.parquet')]
-    if look:
-        for x in F: print(x['path'][-70:], x['size']//10**6, 'MB', (x.get('lastCommit') or {}).get('date'))
-        print('now', now)
+    F = [x for d in (day-D.timedelta(days=1), day) for x in ls(d) if x['path'].endswith('.parquet')]; new = [x['path'].rsplit('/', 1)[1] for x in F if f'day={day.day}/' in x['path']]
+    old = json.load(open('today.json', encoding='utf-8')) if os.path.exists('today.json') else {}
+    if not new or old.get('day') == str(day) and old.get('files') == len(new): sys.exit(print('nothing new', len(new)))
     P = {}; last = None
     with Pool() as pool:
         for x in F:
@@ -44,14 +43,19 @@ if __name__ == '__main__':
                     o = P.setdefault(i, {})
                     for k, v in (('st', st), ('tl', tl), ('l', l), ('pt', pt), ('ct', ct), ('cs', cs), ('pp', pp)):
                         if v: o[k] = v
-    print('last answer', last, 'stops', len(P))
-    T = collections.defaultdict(list)
+    last = last.replace(tzinfo=D.timezone.utc).astimezone(ZoneInfo('Europe/Berlin')).replace(tzinfo=None); T = collections.defaultdict(list)
+    # arrivals planned for today that have already happened
     for i, o in P.items():
-        if o.get('pt') and o.get('ct') and o.get('tl') and o.get('cs') != 'c' and o['tl'][0] not in NOT:
+        if o.get('pt') and o.get('ct') and o.get('tl') and o['tl'][0] and o.get('cs') != 'c' and o['tl'][0] not in NOT:
             p, c = ts(o['pt']), ts(o['ct'])
-            if p.date() == day and c <= last.replace(tzinfo=None)+D.timedelta(hours=1): T[i.rsplit('-', 1)[0]].append((int((c-p).total_seconds()//60), p, o))
-    R = []
-    for t, v in T.items():
-        v.sort(key=lambda x: x[1]); z = max(v, key=lambda x: x[0]); R.append((z[0], sum(x[0] >= z[0]*.5 for x in v), len(v), z[2]['tl'], z[2].get('l'), z[2]['st'], z[1]))
-    R.sort(key=lambda x: -x[0])
-    for r in R[:40]: print(*r[:6], r[6].strftime('%H:%M'))
+            if p.date() == day and c <= last: T[i.rsplit('-', 1)[0]].append(((c-p).total_seconds()//60, p, o))
+    R = {}
+    for v in T.values():
+        z = max(v, key=lambda x: x[0]); m = int(z[0]); o = z[2]
+        if not 5 <= m <= 600 or sum(x[0] >= m*.5 for x in v) < 2: continue  # one odd report is not enough
+        k, n = o['tl']; l = o.get('l') or ''; name = l if re.match('[A-Za-z]', l) else f'{k}{l}' if l and k in ('S', 'RE', 'RB') else f'{k} {n}'
+        R.setdefault((o['st'], z[1], m), [m, name, o['st'], z[1].strftime('%H:%M')])  # coupled trains count once
+    R = sorted(R.values(), key=lambda r: -r[0])[:22]
+    if len(R) < 8: sys.exit(print('too few trains yet', len(R)))
+    json.dump({'day': str(day), 'at': last.strftime('%H:%M'), 'files': len(new), 'trains': sorted(R, key=lambda r: r[3])}, open('today.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(last, len(T), 'trains; latest', R[:3])
