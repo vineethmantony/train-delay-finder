@@ -8,12 +8,13 @@ if not re.fullmatch(r'20\d\d', year) or mode not in ('look', 'keep'): sys.exit('
 HOST = os.environ.get('MOBILITHEK_HOST', 'https://mobilithek.info')
 COLS = ['trip_id','time_schedule','time_real','delay','is_arrival','is_cancelled','category','number','operator','stop_id','lat','lon','initial_scheduled_departure','stop_sequence','trip_headsign','service_date']
 def token():
-    u, p = os.environ.get('MOBILITHEK_USER'), os.environ.get('MOBILITHEK_PASSWORD')
+    u, p = os.environ.get('MOBILITHEK_USER', '').strip(), os.environ.get('MOBILITHEK_PASSWORD', '').strip()
+    print('::add-mask::'+p if p else '')
     if not u or not p: sys.exit('The secrets MOBILITHEK_USER and MOBILITHEK_PASSWORD are missing')
     q = urllib.parse.urlencode(dict(grant_type='password', client_id='Platform', scope='openid', username=u, password=p)).encode()
     try: t = json.load(urllib.request.urlopen(HOST+'/auth/realms/MDP/protocol/openid-connect/token', q, timeout=60))['access_token']
     except urllib.error.HTTPError as e:
-        try: why = json.load(e).get('error', '')
+        try: j = json.load(e); why = j.get('error', '')+', '+j.get('error_description', '')
         except Exception: why = ''
         sys.exit(f'Login refused: {e.code} {why}')
     print('::add-mask::'+t, flush=True); return t
