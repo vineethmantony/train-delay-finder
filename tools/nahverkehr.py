@@ -64,6 +64,9 @@ def raw(path, size, pool):
 if __name__ == '__main__':
     files = sorted((x['path'], x['size']) for x in ls('monthly_processed_data') if re.search(r'data-\d{4}-\d\d\.parquet$', x['path']))[-12:]
     agg = [month(*f) for f in files]
+    for f in os.listdir(CACHE):
+        if f.startswith('agg-') and f'{CACHE}/{f}' not in agg: os.remove(f'{CACHE}/{f}')
+        if f.startswith('plan-') and time.time()-os.path.getmtime(f'{CACHE}/{f}') > 40*86400: os.remove(f'{CACHE}/{f}')
     S = {}
     with Pool() as pool:
         d = D.date.today()-D.timedelta(days=1); days = [NEW+D.timedelta(days=i) for i in range((d-NEW).days+1)][-28:]
@@ -95,15 +98,21 @@ if __name__ == '__main__':
         R.setdefault((i, j), (int(n), int(a), int(b), int(x), float(s or 0), 1))
     print('arrivals wanted', len(rows), 'same train', round(own/len(rows), 3), 'or same line and hour', round(len(R)/len(rows), 3))
     order = sorted(name, key=lambda e: name[e]); ix = {e: i for i, e in enumerate(order)}; by = collections.defaultdict(list)
+    # a train with changed times (construction, holidays): each weekday counts for the times it had most recently
+    last = {}; key = lambda p: (p[0], p[1], p[2], p[4][0][0], (p[4][0][2] or 0)//120)
+    for p, ds in pat.items():
+        for d in ds-hol or ds: last[key(p), d.weekday()] = max(last.get((key(p), d.weekday()), D.date.min), d)
     for i, (p, ds) in enumerate(pat.items()):
-        ok = ds-hol or ds; bits = sum(1 << w for w in {d.weekday() for d in ok}); k, l, n, dest, q = p
+        ok = ds-hol or ds; bits = sum(1 << w for w in {d.weekday() for d in ok if last[key(p), d.weekday()] == d})
+        if not bits: continue
+        k, l, n, dest, q = p
         lab = l if re.match(r'[A-Za-z]', l) else (k+l if k in ('S','RE','RB') else (k+' '+(l or n)).strip())
         tail = []
         for j, (e, ar, dp) in enumerate(q):
             r = R.get((i, j)); tail.append([ix[e], ar, dp]+([r[0], round(100*r[1]/r[0]), round(100*r[2]/r[0]), round(10*r[4]/max(1, r[0]-r[3])), round(1000*r[3]/r[0]), r[5]] if r else []))
         for j, (e, ar, dp) in enumerate(q[:-1]):
             if dp is None: continue
-            by[e].append([lab, n, bits, dp%1440, [[t[0], t[1]-dp, *t[3:]] for t in tail[j+1:] if t[1] is not None], tail[j][3:]])
+            z = dp//1440%7; by[e].append([lab, n, (bits << z | bits >> 7-z) & 127, dp%1440, [[t[0], t[1]-dp, *t[3:]] for t in tail[j+1:] if t[1] is not None], tail[j][3:]])
     if len(by) < 4500 or len(R) < .85*len(rows): sys.exit('Not published: too few stations or ratings')
     tot = 0
     for e, v in by.items():
