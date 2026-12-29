@@ -12,7 +12,7 @@ def get(u):
             if i == 4 or getattr(e, 'code', 0) == 404: raise
             time.sleep(5*2**i)
 def ls(d):
-    try: return json.loads(get(f'{BASE}api/{REPO}/tree/main/raw_data/year={d.year}/month={d.month}/day={d.day}?limit=1000&expand=true'))
+    try: return json.loads(get(f'{BASE}api/{REPO}/tree/main/raw_data/year={d.year}/month={d.month}/day={d.day}?limit=100&expand=true'))
     except Exception as e:
         if getattr(e, 'code', 0) == 404: return []
         raise
