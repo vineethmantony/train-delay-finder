@@ -3,7 +3,7 @@ import duckdb, json, sys
 A = sys.argv[1]; c = duckdb.connect(); show = lambda t, q: print('\n'+t, *c.sql(q).fetchall(), sep='\n')
 c.sql("set timezone='UTC'"); names = json.load(open(A+'/stops.json')); c.execute("create table s(i bigint, st varchar)")
 import pyarrow as pa
-S = pa.table({'i': [int(k) for k in names], 'st': list(names.values())}); c.sql("insert into s select * from S")
+nametab = pa.table({'i': [int(k) for k in names], 'st': list(names.values())}); c.sql("insert into s select * from nametab")
 c.sql(f"""create table a as select category||' '||number nm, category k, st, (time_schedule::timestamptz at time zone 'Europe/Berlin')::timestamp t, delay/60.0 z, is_cancelled x
   from read_parquet('{A}/archive-*.parquet') join s on stop_id=i where is_arrival""")
 c.sql("create table bad as select t::date d, hour(t) h from a where not x group by 1,2 having (count(*)>=25 and avg((z=0)::int)>=.6) or (count(*)>=50 and avg((z=0)::int)>=.45)")
