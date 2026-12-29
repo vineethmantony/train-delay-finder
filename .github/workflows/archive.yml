@@ -1,0 +1,30 @@
+name: Read old data
+on:
+  workflow_dispatch:
+    inputs:
+      year: {description: Year, default: '2021', required: true}
+      mode: {description: look or keep, default: look, required: true}
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      YEAR: ${{ inputs.year }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q pyarrow
+      - name: Read
+        env:
+          MOBILITHEK_USER: ${{ secrets.MOBILITHEK_USER }}
+          MOBILITHEK_PASSWORD: ${{ secrets.MOBILITHEK_PASSWORD }}
+        run: python tools/archive.py "$YEAR" "$MODE" archive
+      - if: inputs.mode == 'keep'
+        uses: actions/cache/save@v4
+        with:
+          path: archive
+          key: archive-${{ inputs.year }}-${{ github.run_id }}
