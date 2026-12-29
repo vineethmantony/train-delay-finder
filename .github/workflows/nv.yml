@@ -16,5 +16,15 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q duckdb pyarrow
-      - if: inputs.step == 'look'
-        run: df -h . /mnt; free -g; python tools/nv_look.py
+      - {uses: actions/cache/restore@v4, with: {path: nvcache, key: nv-x, restore-keys: nv-}}
+      - run: python tools/nahverkehr.py nvcache nv
+      - if: always()
+        uses: actions/cache/save@v4
+        with: {path: nvcache, key: "nv-${{ github.run_id }}"}
+      - name: Publish on its own branch without history
+        if: inputs.step == 'build'
+        run: |
+          set -e
+          cp README.md nv/README.md; cd nv && git init -q -b nahverkehr && git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Regional trains"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nahverkehr
