@@ -17,8 +17,11 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install -q duckdb pyarrow
       - {uses: actions/cache/restore@v4, with: {path: nvcache, key: nv-x, restore-keys: nv-}}
-      - run: python tools/nahverkehr.py nvcache nv
-      - if: always()
+      - if: inputs.step == 'reports'
+        run: cd tools && ln -s ../nvcache nvcache && python nv_reports.py
+      - if: inputs.step != 'reports'
+        run: python tools/nahverkehr.py nvcache nv
+      - if: always() && inputs.step != 'reports'
         uses: actions/cache/save@v4
         with: {path: nvcache, key: "nv-${{ github.run_id }}"}
       - name: Publish on its own branch without history
