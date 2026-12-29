@@ -14,6 +14,8 @@ with sync_playwright() as p:
             if not (g.locator('#list > *').count() or g.locator('#chg1 article').first.is_visible()): bad.append(f'{l} {w}: no connections with a change')
             if g.evaluate('document.documentElement.scrollWidth') > w: bad.append(f'{l} {w}: too wide')
     g = b.new_page(viewport={'width': 360, 'height': 800}); g.on('pageerror', lambda e: bad.append(f'route page: {e}'))
+    g.goto('file://'+os.path.abspath('nahverkehr.html')); g.wait_for_timeout(300)
+    if g.evaluate('document.documentElement.scrollWidth') > 360 or not g.inner_text('.tabs').strip(): bad.append('regional page broken')
     for f in ('index', 'muenchen-hamburg'):
         g.goto('file://'+os.path.abspath(f'strecke/{f}.html')); g.wait_for_timeout(200)
         if g.evaluate('document.documentElement.scrollWidth') > 360: bad.append(f'{f}: too wide')

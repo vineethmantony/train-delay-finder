@@ -77,7 +77,7 @@ for a in C:
     l = [k for k in routes if k[0] == a]
     if l: body += f'<h2>Ab {E(a)}</h2><ul class="links">{"".join(map(row, l))}</ul>'
 open(f'{OUT}/index.html', 'w', encoding='utf-8').write(frame('Wie pünktlich ist deine Strecke? ICE und IC im Vergleich', f'{len(routes)} Strecken im Vergleich: Wo kommen ICE und IC pünktlich an, und wo nicht? Täglich aktualisiert.', f'{OUT}/', body))
-urls = ['', f'{OUT}/']+[f'{OUT}/{slug(a)}-{slug(b)}' for a, b in routes]
+urls = ['', 'nahverkehr', f'{OUT}/']+[f'{OUT}/{slug(a)}-{slug(b)}' for a, b in routes]
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{BASE}{u}</loc><lastmod>{data["to"]}</lastmod></url>\n' for u in urls)+'</urlset>\n')
 if len(routes) < 100: sys.exit('Not published: too few route pages')
 print(len(routes), 'route pages; best', rank[0], pc(mean(routes[rank[0]], 'ok')), 'worst', rank[-1], pc(mean(routes[rank[-1]], 'ok')))
