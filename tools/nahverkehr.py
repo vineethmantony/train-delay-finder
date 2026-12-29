@@ -104,6 +104,7 @@ if __name__ == '__main__':
         for j, (e, ar, dp) in enumerate(q[:-1]):
             if dp is None: continue
             by[e].append([lab, n, bits, dp%1440, [[t[0], t[1]-dp, *t[3:]] for t in tail[j+1:] if t[1] is not None], tail[j][3:]])
+    if len(by) < 4500 or len(R) < .85*len(rows): sys.exit('Not published: too few stations or ratings')
     tot = 0
     for e, v in by.items():
         v.sort(key=lambda x: x[3]); s = json.dumps(v, separators=(',', ':'), ensure_ascii=False); tot += len(gzip.compress(s.encode()))

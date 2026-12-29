@@ -1,8 +1,8 @@
 name: Regional trains
 on:
+  schedule:
+    - cron: '40 1 * * 1'
   workflow_dispatch:
-    inputs:
-      step: {description: look or build, default: build, required: true}
 permissions:
   contents: write
 concurrency: nv
@@ -10,22 +10,17 @@ jobs:
   nv:
     runs-on: ubuntu-latest
     timeout-minutes: 300
-    env: {STEP: "${{ inputs.step }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q duckdb pyarrow
       - {uses: actions/cache/restore@v4, with: {path: nvcache, key: nv-x, restore-keys: nv-}}
-      - if: inputs.step == 'reports'
-        run: cd tools && ln -s ../nvcache nvcache && python nv_reports.py
-      - if: inputs.step != 'reports'
-        run: python tools/nahverkehr.py nvcache nv
-      - if: always() && inputs.step != 'reports'
+      - run: python tools/nahverkehr.py nvcache nv
+      - if: always()
         uses: actions/cache/save@v4
         with: {path: nvcache, key: "nv-${{ github.run_id }}"}
       - name: Publish on its own branch without history
-        if: inputs.step == 'build'
         run: |
           set -e
           cp README.md nv/README.md; cd nv && git init -q -b nahverkehr && git add -A
